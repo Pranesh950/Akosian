@@ -35,6 +35,49 @@ export async function markSync(sql, userId, provider, error) {
   }
 }
 
+// Save daily overview metrics for one provider. Empty fields keep the old value.
+export async function saveMetrics(sql, userId, source, day, m) {
+  if (!userId || !day || !m) return;
+  const steps = num(m.steps);
+  const activeCalories = num(m.activeCalories);
+  const distanceM = num(m.distanceM);
+  const hrvMs = num(m.hrvMs);
+  const restingHr = num(m.restingHr);
+  const avgHr = num(m.avgHr);
+  const sleepHours = num(m.sleepHours);
+  const sleepDeepHours = num(m.sleepDeepHours);
+  const sleepRemHours = num(m.sleepRemHours);
+  const sleepAwakeHours = num(m.sleepAwakeHours);
+  const sleepHasStages =
+    m.sleepHasStages === true ? true : m.sleepHasStages === false ? false : null;
+  const respRate = num(m.respRate);
+  const bloodOxygen = num(m.bloodOxygen);
+  const recovery = num(m.recovery);
+  await sql`insert into metrics (
+      user_id, day, source, steps, active_calories, distance_m, hrv_ms, resting_hr, avg_hr,
+      sleep_hours, sleep_deep_hours, sleep_rem_hours, sleep_awake_hours, sleep_has_stages,
+      resp_rate, blood_oxygen, recovery)
+    values (${userId}, ${day}::date, ${source}, ${steps}, ${activeCalories}, ${distanceM},
+      ${hrvMs}, ${restingHr}, ${avgHr}, ${sleepHours}, ${sleepDeepHours}, ${sleepRemHours},
+      ${sleepAwakeHours}, ${sleepHasStages}, ${respRate}, ${bloodOxygen}, ${recovery})
+    on conflict (user_id, day, source) do update set
+      steps = coalesce(excluded.steps, metrics.steps),
+      active_calories = coalesce(excluded.active_calories, metrics.active_calories),
+      distance_m = coalesce(excluded.distance_m, metrics.distance_m),
+      hrv_ms = coalesce(excluded.hrv_ms, metrics.hrv_ms),
+      resting_hr = coalesce(excluded.resting_hr, metrics.resting_hr),
+      avg_hr = coalesce(excluded.avg_hr, metrics.avg_hr),
+      sleep_hours = coalesce(excluded.sleep_hours, metrics.sleep_hours),
+      sleep_deep_hours = coalesce(excluded.sleep_deep_hours, metrics.sleep_deep_hours),
+      sleep_rem_hours = coalesce(excluded.sleep_rem_hours, metrics.sleep_rem_hours),
+      sleep_awake_hours = coalesce(excluded.sleep_awake_hours, metrics.sleep_awake_hours),
+      sleep_has_stages = coalesce(excluded.sleep_has_stages, metrics.sleep_has_stages),
+      resp_rate = coalesce(excluded.resp_rate, metrics.resp_rate),
+      blood_oxygen = coalesce(excluded.blood_oxygen, metrics.blood_oxygen),
+      recovery = coalesce(excluded.recovery, metrics.recovery),
+      updated_at = now()`;
+}
+
 export function parseDate(value) {
   if (!value) return null;
   let text = String(value).trim();

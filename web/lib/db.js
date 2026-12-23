@@ -68,6 +68,27 @@ export async function ensureSchema() {
         updated_at timestamptz not null default now(),
         unique (user_id, provider)
       )`;
+      await sql`create table if not exists metrics (
+        user_id uuid not null references users(id) on delete cascade,
+        day date not null,
+        source text not null,
+        steps numeric,
+        active_calories numeric,
+        distance_m numeric,
+        hrv_ms numeric,
+        resting_hr numeric,
+        avg_hr numeric,
+        sleep_hours numeric,
+        sleep_deep_hours numeric,
+        sleep_rem_hours numeric,
+        sleep_awake_hours numeric,
+        sleep_has_stages boolean,
+        resp_rate numeric,
+        blood_oxygen numeric,
+        recovery numeric,
+        updated_at timestamptz not null default now(),
+        primary key (user_id, day, source)
+      )`;
       await sql`create index if not exists sessions_user_id_idx on sessions (user_id)`;
       await sql`create index if not exists sessions_expires_at_idx on sessions (expires_at)`;
       await sql`create index if not exists entries_user_logged_idx on entries (user_id, logged_at desc)`;
