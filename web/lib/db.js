@@ -89,6 +89,14 @@ export async function ensureSchema() {
         updated_at timestamptz not null default now(),
         primary key (user_id, day, source)
       )`;
+      await sql`create table if not exists profiles (
+        user_id uuid primary key references users(id) on delete cascade,
+        age integer,
+        biological_sex text not null default 'unspecified',
+        height_cm numeric,
+        weight_kg numeric,
+        updated_at timestamptz not null default now()
+      )`;
       await sql`create index if not exists sessions_user_id_idx on sessions (user_id)`;
       await sql`create index if not exists sessions_expires_at_idx on sessions (expires_at)`;
       await sql`create index if not exists entries_user_logged_idx on entries (user_id, logged_at desc)`;
