@@ -108,6 +108,7 @@ label {
 }
 input[type="text"],
 input[type="password"],
+input[type="number"],
 select {
   width: 100%;
   padding: 13px 14px;
@@ -120,6 +121,7 @@ select {
 }
 input[type="text"]:focus,
 input[type="password"]:focus,
+input[type="number"]:focus,
 select:focus {
   border-color: var(--ink);
   box-shadow: 0 0 0 3px rgba(32, 33, 38, 0.08);
@@ -219,6 +221,41 @@ form .btn {
 .set-note {
   margin: 18px 2px 0;
   font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--body);
+}
+.profile-card {
+  margin-top: 0;
+  padding: 18px;
+  border-radius: 18px;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.profile-field {
+  min-width: 0;
+}
+.profile-field input,
+.profile-field select {
+  width: 100%;
+}
+.profile-msg {
+  margin: 12px 0 0;
+  min-height: 1.2em;
+  font-size: 0.84rem;
+  color: var(--body);
+}
+.profile-msg.is-error {
+  color: var(--danger);
+}
+.profile-card .btn {
+  margin-top: 8px;
+}
+.profile-help {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
   line-height: 1.5;
   color: var(--body);
 }
@@ -711,6 +748,9 @@ form .btn {
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
+  }
+  .profile-grid {
+    gap: 10px;
   }
   .snapshot-row {
     gap: 8px;
