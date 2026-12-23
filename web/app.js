@@ -45,6 +45,13 @@
   var tabSettings = document.getElementById("tabSettings");
   var overviewPanel = document.getElementById("overviewPanel");
   var settingsPanel = document.getElementById("settingsPanel");
+  var profileForm = document.getElementById("profileForm");
+  var profAge = document.getElementById("profAge");
+  var profSex = document.getElementById("profSex");
+  var profHeight = document.getElementById("profHeight");
+  var profWeight = document.getElementById("profWeight");
+  var profileNote = document.getElementById("profileNote");
+  var profileSave = document.getElementById("profileSave");
   var vitals = {
     hrvMs: { card: "ovHrvCard", value: "ovHrv", unit: "ovHrvUnit", fmt: digits(0) },
     restingHr: { card: "ovRhrCard", value: "ovRhr", unit: "ovRhrUnit", fmt: digits(0) },
@@ -136,6 +143,7 @@
     loadEntries();
     loadConnections();
     loadOverview();
+    loadProfile();
   }
 
   function setConnectNote(text, isError) {
@@ -152,6 +160,38 @@
     tabOverview.setAttribute("aria-pressed", String(!isSettings));
     tabSettings.setAttribute("aria-pressed", String(isSettings));
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ---- Profile ----
+
+  function renderProfile(p) {
+    if (!p) return;
+    profAge.value = p.age == null ? "" : String(p.age);
+    profSex.value = p.biologicalSex || "unspecified";
+    profHeight.value = p.heightCm == null ? "" : String(p.heightCm);
+    profWeight.value = p.weightKg == null ? "" : String(p.weightKg);
+    profileNote.classList.remove("is-error");
+    profileNote.textContent = p.bmi != null ? "BMI " + p.bmi : "";
+  }
+
+  function loadProfile() {
+    return fetch("/api/profile", { cache: "no-store" })
+      .then(function (r) {
+        if (r.status === 401) return null;
+        if (!r.ok) throw new Error("profile failed");
+        return r.json();
+      })
+      .then(function (data) {
+        if (data && data.profile) renderProfile(data.profile);
+      })
+      .catch(function () {});
+  }
+
+  function profileErrorText(code) {
+    if (code === "bad_age") return "Enter an age between 18 and 100.";
+    if (code === "bad_height") return "Enter a height between 120 and 230 cm, or leave it blank.";
+    if (code === "bad_weight") return "Enter a weight between 30 and 300 kg, or leave it blank.";
+    return "Could not save your profile. Try again.";
   }
 
   // ---- Overview (Home tab) ----
@@ -616,6 +656,59 @@
 
   tabSettings.addEventListener("click", function () {
     showTab("settings");
+  });
+
+  profileForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    function fieldError(message, input) {
+      profileNote.textContent = message;
+      profileNote.classList.add("is-error");
+      if (input) input.focus();
+    }
+    var ageText = profAge.value.trim();
+    var heightText = profHeight.value.trim();
+    var weightText = profWeight.value.trim();
+    var age = ageText === "" ? null : Number(ageText);
+    var heightCm = heightText === "" ? null : Number(heightText);
+    var weightKg = weightText === "" ? null : Number(weightText);
+    if (age !== null && (!Number.isInteger(age) || age < 18 || age > 100)) {
+      fieldError("Enter an age between 18 and 100.", profAge);
+      return;
+    }
+    if (heightCm !== null && (!Number.isFinite(heightCm) || heightCm < 120 || heightCm > 230)) {
+      fieldError("Enter a height between 120 and 230 cm, or leave it blank.", profHeight);
+      return;
+    }
+    if (weightKg !== null && (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 300)) {
+      fieldError("Enter a weight between 30 and 300 kg, or leave it blank.", profWeight);
+      return;
+    }
+    profileSave.disabled = true;
+    profileNote.classList.remove("is-error");
+    profileNote.textContent = "Saving…";
+    postJson("/api/profile", {
+      age: age,
+      biologicalSex: profSex.value,
+      heightCm: heightCm,
+      weightKg: weightKg
+    })
+      .then(parseResponse)
+      .then(function (res) {
+        profileSave.disabled = false;
+        if (!res.ok) {
+          profileNote.textContent = profileErrorText(res.body && res.body.error);
+          profileNote.classList.add("is-error");
+          return;
+        }
+        renderProfile(res.body.profile);
+        profileNote.textContent =
+          "Saved." + (res.body.profile && res.body.profile.bmi != null ? " BMI " + res.body.profile.bmi + "." : "");
+      })
+      .catch(function () {
+        profileSave.disabled = false;
+        profileNote.textContent = "Could not save your profile. Try again.";
+        profileNote.classList.add("is-error");
+      });
   });
 
   whoopSync.addEventListener("click", function () {
