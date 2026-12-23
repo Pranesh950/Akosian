@@ -41,6 +41,10 @@
   var ovCalUnit = document.getElementById("ovCalUnit");
   var ovDist = document.getElementById("ovDist");
   var ovNote = document.getElementById("ovNote");
+  var tabOverview = document.getElementById("tabOverview");
+  var tabSettings = document.getElementById("tabSettings");
+  var overviewPanel = document.getElementById("overviewPanel");
+  var settingsPanel = document.getElementById("settingsPanel");
   var vitals = {
     hrvMs: { card: "ovHrvCard", value: "ovHrv", unit: "ovHrvUnit", fmt: digits(0) },
     restingHr: { card: "ovRhrCard", value: "ovRhr", unit: "ovRhrUnit", fmt: digits(0) },
@@ -137,6 +141,17 @@
   function setConnectNote(text, isError) {
     connectNote.textContent = text || "";
     connectNote.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function showTab(name) {
+    var isSettings = name === "settings";
+    overviewPanel.hidden = isSettings;
+    settingsPanel.hidden = !isSettings;
+    tabOverview.classList.toggle("is-active", !isSettings);
+    tabSettings.classList.toggle("is-active", isSettings);
+    tabOverview.setAttribute("aria-pressed", String(!isSettings));
+    tabSettings.setAttribute("aria-pressed", String(isSettings));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // ---- Overview (Home tab) ----
@@ -247,9 +262,8 @@
   function syncAll() {
     var providers = overview && overview.connected ? overview.connected.slice() : [];
     if (!providers.length) {
-      setConnectNote("Connect Garmin or WHOOP below first.", true);
-      var wear = document.getElementById("wearables");
-      if (wear) wear.scrollIntoView({ behavior: "smooth", block: "start" });
+      showTab("settings");
+      setConnectNote("Connect Garmin or WHOOP first, then tap sync.", true);
       return;
     }
     ovSync.disabled = true;
@@ -592,6 +606,18 @@
     syncAll();
   });
 
+  ovStatus.addEventListener("click", function () {
+    showTab("settings");
+  });
+
+  tabOverview.addEventListener("click", function () {
+    showTab("overview");
+  });
+
+  tabSettings.addEventListener("click", function () {
+    showTab("settings");
+  });
+
   whoopSync.addEventListener("click", function () {
     runSync("/api/connect/whoop/sync", null, "WHOOP", whoopSync);
   });
@@ -647,6 +673,7 @@
 
   // ---- Startup ----
 
+  showTab("overview");
   renderGauge(sleepGauge, "Sleep", 0, "#6b83a5", false);
   renderGauge(strainGauge, "Strain", 0, "#c96d63", false);
   renderOverview({
