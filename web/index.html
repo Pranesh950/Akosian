@@ -3,36 +3,965 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Akosian</title>
-    <meta name="description" content="Free, open-source health tracking. Get Akosian for iPhone or Android, or find the source on GitHub." />
-    <meta name="theme-color" content="#fafaf8" />
-    <link rel="stylesheet" href="styles.css" />
+    <meta name="robots" content="noindex" />
+    <title>Akosian — Web app</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f2f2f0;
+        --card: #ffffff;
+        --ink: #0b0b0d;
+        --mute: #6b6b73;
+        --line: rgba(11, 11, 13, 0.12);
+        --signal: #c8371f;
+        --ok: #1a8f4a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        min-height: 100vh;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .top {
+        border-bottom: 1px solid var(--line);
+      }
+      .top-inner {
+        width: min(760px, 100%);
+        margin: 0 auto;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: 1.5rem;
+        letter-spacing: -0.02em;
+        color: inherit;
+        text-decoration: none;
+      }
+      .who {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+        font-size: 0.88rem;
+        color: var(--mute);
+      }
+      .who span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      main {
+        width: min(760px, 100%);
+        margin: 0 auto;
+        padding: 44px 24px 64px;
+      }
+      .kicker {
+        margin: 0 0 10px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-weight: 400;
+        font-size: clamp(2rem, 6vw, 3rem);
+        letter-spacing: -0.025em;
+        line-height: 1.05;
+      }
+      .sub {
+        margin: 14px 0 0;
+        padding: 0;
+        max-width: 46ch;
+        color: var(--mute);
+        line-height: 1.5;
+      }
+      .card {
+        margin-top: 24px;
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--card);
+      }
+      label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--mute);
+        margin-bottom: 8px;
+      }
+      input[type="text"],
+      input[type="password"],
+      select {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        outline: none;
+      }
+      input[type="text"]:focus,
+      input[type="password"]:focus,
+      select:focus {
+        border-color: var(--ink);
+        box-shadow: 0 0 0 3px rgba(11, 11, 13, 0.08);
+      }
+      input[aria-invalid="true"] {
+        border-color: var(--signal);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px 20px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .btn.primary {
+        border-color: transparent;
+        background: var(--ink);
+        color: #fff;
+      }
+      .btn.wide {
+        width: 100%;
+        margin-top: 14px;
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .link {
+        border: 0;
+        padding: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      form .btn {
+        margin-top: 14px;
+      }
+      .err {
+        margin: 10px 0 0;
+        min-height: 1.2em;
+        font-size: 0.86rem;
+        color: var(--signal);
+      }
+      .err:empty {
+        display: none;
+      }
+      .alt {
+        margin: 18px 0 0;
+        text-align: center;
+        font-size: 0.86rem;
+        color: var(--mute);
+      }
+      .add {
+        margin-top: 28px;
+        padding: 16px;
+      }
+      .add-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .add-row select {
+        flex: 0 0 132px;
+      }
+      .add-row input {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .add-row .btn {
+        margin-top: 0;
+        flex: 0 0 auto;
+      }
+      .list-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 34px 2px 10px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+      .entries {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--card);
+        overflow: hidden;
+      }
+      .entries:empty {
+        display: none;
+      }
+      .entry {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px;
+      }
+      .entry + .entry {
+        border-top: 1px solid var(--line);
+      }
+      .chip {
+        flex: 0 0 auto;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: var(--paper);
+        font-size: 0.76rem;
+        font-weight: 600;
+      }
+      .entry-body {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .entry-note {
+        margin: 0;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+      .entry-note.is-empty {
+        color: var(--mute);
+      }
+      .entry-time {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.78rem;
+        color: var(--mute);
+      }
+      .del {
+        flex: 0 0 auto;
+        border: 0;
+        background: none;
+        padding: 6px;
+        border-radius: 8px;
+        color: var(--mute);
+        font: inherit;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .del:hover {
+        color: var(--signal);
+      }
+      .empty {
+        margin: 0;
+        padding: 26px 18px;
+        border: 1px dashed var(--line);
+        border-radius: 18px;
+        text-align: center;
+        color: var(--mute);
+        font-size: 0.92rem;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 40px;
+        font-size: 0.8rem;
+        color: var(--mute);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--signal);
+      }
+      .dot.ok {
+        background: var(--ok);
+      }
+      .conn-card {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--card);
+        overflow: hidden;
+      }
+      .conn-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 15px 18px;
+        flex-wrap: wrap;
+      }
+      .conn-row + .conn-row {
+        border-top: 1px solid var(--line);
+      }
+      .conn-main {
+        min-width: 0;
+        flex: 1 1 190px;
+      }
+      .conn-main strong {
+        display: block;
+        font-size: 0.98rem;
+      }
+      .conn-sub {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.82rem;
+        color: var(--mute);
+      }
+      .conn-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn.small {
+        padding: 9px 16px;
+        font-size: 0.86rem;
+      }
+      .key-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+      }
+      .key-form input {
+        width: 180px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 0.86rem;
+      }
+      .key-form .btn {
+        margin-top: 0;
+      }
+      .conn-note {
+        margin: 10px 2px 0;
+        min-height: 1.2em;
+        font-size: 0.84rem;
+        color: var(--mute);
+      }
+      .conn-note.is-error {
+        color: var(--signal);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 560px) {
+        .add-row {
+          flex-wrap: wrap;
+        }
+        .add-row select {
+          flex: 1 1 100%;
+        }
+        .add-row input {
+          flex: 1 1 100%;
+        }
+        .add-row .btn {
+          flex: 1 1 100%;
+        }
+      }
+    </style>
   </head>
   <body>
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="/">Akosian</a>
+        <div class="who" id="who" hidden>
+          <span id="whoName">Signed in</span>
+          <button class="link" id="logout" type="button">Log out</button>
+        </div>
+      </div>
+    </header>
+
     <main>
-      <h1>Akosian</h1>
-      <p class="intro">Free, open-source health tracking.</p>
+      <section id="gateView" hidden>
+        <p class="kicker">Web app</p>
+        <h1>Enter your access code.</h1>
+        <p class="sub">Use the code from the Akosian page. Your log is saved to your account.</p>
 
-      <section aria-labelledby="ios">
-        <h2 id="ios">iPhone</h2>
-        <a href="https://testflight.apple.com/join/HvNZzY4D">Get the iOS beta →</a>
-        <p>Open on your iPhone. Install through TestFlight.</p>
+        <form class="card" id="codeForm" novalidate>
+          <label for="code">Access code</label>
+          <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Access code" aria-describedby="codeErr" />
+          <p class="err" id="codeErr" role="alert"></p>
+          <button class="btn primary wide" type="submit" id="codeSubmit">Open Akosian</button>
+        </form>
+
+        <a class="btn wide" id="googleBtn" href="/api/auth/google/start?next=/" hidden>
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/>
+            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.6 39.6 16.2 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.3-.4-3.5z"/>
+          </svg>
+          Continue with Google
+        </a>
+        <p class="alt">Google sign-in is coming soon.</p>
       </section>
 
-      <section aria-labelledby="android">
-        <h2 id="android">Android</h2>
-        <ol>
-          <li><a href="https://groups.google.com/g/akosian">Join the testing group</a></li>
-          <li><a href="https://play.google.com/apps/testing/com.myrri.app">Become a tester</a></li>
-          <li><a href="https://play.google.com/store/apps/details?id=com.myrri.app">Install from Google Play</a></li>
-        </ol>
-        <p>Use the same Google account for all three steps.</p>
+      <section id="appView" hidden>
+        <p class="kicker">Your log</p>
+        <h1 id="greet">Hello.</h1>
+        <p class="sub">Write it down. It stays in your account.</p>
+
+        <form class="card add" id="entryForm" novalidate>
+          <div class="add-row">
+            <select id="entryKind" name="kind" aria-label="Entry type">
+              <option value="sleep">Sleep</option>
+              <option value="food">Food</option>
+              <option value="workout">Workout</option>
+              <option value="recovery">Recovery</option>
+              <option value="mood">Mood</option>
+              <option value="note">Note</option>
+            </select>
+            <input id="entryNote" name="note" type="text" placeholder="Add a note…" maxlength="500" autocomplete="off" aria-label="Note" />
+            <button class="btn primary" type="submit" id="entrySubmit">Add</button>
+          </div>
+          <p class="err" id="entryErr" role="alert"></p>
+        </form>
+
+        <div class="list-head"><span>Recent entries</span><span id="count">0</span></div>
+        <ul class="entries" id="entries"></ul>
+        <p class="empty" id="empty">No entries yet. Add one above.</p>
+
+        <div class="list-head"><span>Wearables</span><span>Auto sync</span></div>
+        <div class="conn-card">
+          <div class="conn-row">
+            <div class="conn-main">
+              <strong>WHOOP</strong>
+              <span class="conn-sub" id="whoopSub">Sleep, recovery and workouts</span>
+            </div>
+            <div class="conn-actions">
+              <a class="btn small primary" id="whoopConnect" href="/api/connect/whoop/start" hidden>Connect</a>
+              <button class="btn small" id="whoopSync" type="button" hidden>Sync now</button>
+              <button class="link" id="whoopDisconnect" type="button" hidden>Disconnect</button>
+            </div>
+          </div>
+          <div class="conn-row">
+            <div class="conn-main">
+              <strong>Garmin</strong>
+              <span class="conn-sub" id="garminSub">Sleep, steps, HRV and workouts</span>
+            </div>
+            <div class="conn-actions">
+              <form class="key-form" id="garminForm" novalidate>
+                <input id="garminKey" type="password" placeholder="Personal API key" autocomplete="off" aria-label="Garmin personal API key" />
+                <button class="btn small primary" type="submit" id="garminConnect">Connect</button>
+              </form>
+              <button class="btn small" id="garminSync" type="button" hidden>Sync now</button>
+              <button class="link" id="garminDisconnect" type="button" hidden>Disconnect</button>
+            </div>
+          </div>
+        </div>
+        <p class="conn-note" id="connectNote" role="status"></p>
       </section>
 
-      <section aria-labelledby="github">
-        <h2 id="github">GitHub</h2>
-        <a href="https://github.com/Pranesh950/Akosian">Source code &amp; issues →</a>
-      </section>
+      <div class="status">
+        <span class="dot" id="dot"></span>
+        <span id="statusText">Checking the server…</span>
+      </div>
     </main>
+
+    <script>
+      (function () {
+        var gateView = document.getElementById("gateView");
+        var appView = document.getElementById("appView");
+        var who = document.getElementById("who");
+        var whoName = document.getElementById("whoName");
+        var codeForm = document.getElementById("codeForm");
+        var codeInput = document.getElementById("code");
+        var codeErr = document.getElementById("codeErr");
+        var codeSubmit = document.getElementById("codeSubmit");
+        var googleBtn = document.getElementById("googleBtn");
+        var entryForm = document.getElementById("entryForm");
+        var entryKind = document.getElementById("entryKind");
+        var entryNote = document.getElementById("entryNote");
+        var entryErr = document.getElementById("entryErr");
+        var entrySubmit = document.getElementById("entrySubmit");
+        var entriesEl = document.getElementById("entries");
+        var emptyEl = document.getElementById("empty");
+        var countEl = document.getElementById("count");
+        var greet = document.getElementById("greet");
+        var dot = document.getElementById("dot");
+        var statusText = document.getElementById("statusText");
+        var whoopConnect = document.getElementById("whoopConnect");
+        var whoopSync = document.getElementById("whoopSync");
+        var whoopDisconnect = document.getElementById("whoopDisconnect");
+        var whoopSub = document.getElementById("whoopSub");
+        var garminForm = document.getElementById("garminForm");
+        var garminKey = document.getElementById("garminKey");
+        var garminConnect = document.getElementById("garminConnect");
+        var garminSync = document.getElementById("garminSync");
+        var garminDisconnect = document.getElementById("garminDisconnect");
+        var garminSub = document.getElementById("garminSub");
+        var connectNote = document.getElementById("connectNote");
+        var whoopReady = false;
+        var authErrors = {
+          access_denied: "Google sign-in was cancelled.",
+          state_mismatch: "The sign-in link expired. Please try again.",
+          token_exchange_failed: "Google did not complete the sign-in. Please try again.",
+          profile_failed: "Google did not share your profile. Please try again.",
+          google_not_configured: "Google sign-in is not set up yet.",
+          server_error: "Something went wrong on the server. Please try again."
+        };
+        var current = null;
+
+        function setCodeError(text) {
+          codeErr.textContent = text || "";
+          if (text) codeInput.setAttribute("aria-invalid", "true");
+          else codeInput.removeAttribute("aria-invalid");
+        }
+
+        function showGate() {
+          current = null;
+          appView.hidden = true;
+          who.hidden = true;
+          gateView.hidden = false;
+        }
+
+        function showApp(user) {
+          current = user;
+          gateView.hidden = true;
+          appView.hidden = false;
+          who.hidden = false;
+          var label = user.email || user.name || "Signed in";
+          whoName.textContent = label;
+          greet.textContent = user.name && user.name !== "Web user" ? "Hello, " + user.name.split(" ")[0] + "." : "Hello.";
+          loadEntries();
+          loadConnections();
+        }
+
+        function setConnectNote(text, isError) {
+          connectNote.textContent = text || "";
+          connectNote.classList.toggle("is-error", Boolean(isError));
+        }
+
+        function applyConnections(list, configured) {
+          whoopReady = Boolean(configured && configured.whoop);
+          var byProvider = {};
+          (list || []).forEach(function (c) {
+            byProvider[c.provider] = c;
+          });
+          var w = byProvider.whoop;
+          if (w) {
+            whoopConnect.hidden = true;
+            whoopSync.hidden = false;
+            whoopDisconnect.hidden = false;
+            whoopSub.textContent =
+              (w.account_label ? w.account_label + " · " : "") +
+              "Connected" +
+              (w.last_sync_at ? " · synced " + formatTime(w.last_sync_at) : "");
+          } else {
+            whoopConnect.hidden = !whoopReady;
+            whoopSync.hidden = true;
+            whoopDisconnect.hidden = true;
+            whoopSub.textContent = whoopReady
+              ? "Sleep, recovery and workouts"
+              : "Needs WHOOP developer keys";
+          }
+          var g = byProvider.garmin;
+          if (g) {
+            garminForm.hidden = true;
+            garminSync.hidden = false;
+            garminDisconnect.hidden = false;
+            garminSub.textContent =
+              "Connected" + (g.last_sync_at ? " · synced " + formatTime(g.last_sync_at) : "");
+          } else {
+            garminForm.hidden = false;
+            garminSync.hidden = true;
+            garminDisconnect.hidden = true;
+            garminSub.textContent = "Sleep, steps, HRV and workouts";
+          }
+        }
+
+        function loadConnections() {
+          return fetch("/api/connections", { cache: "no-store" })
+            .then(function (r) {
+              if (!r.ok) throw new Error("connections failed");
+              return r.json();
+            })
+            .then(function (data) {
+              applyConnections(data.connections, data.configured);
+            })
+            .catch(function () {});
+        }
+
+        function parseResponse(r) {
+          return r.json().then(function (body) {
+            return { ok: r.ok, body: body };
+          });
+        }
+
+        function runSync(url, payload, label, btn) {
+          btn.disabled = true;
+          setConnectNote("Syncing " + label + "…", false);
+          postJson(url, payload)
+            .then(parseResponse)
+            .then(function (res) {
+              btn.disabled = false;
+              if (!res.ok) throw new Error("sync failed");
+              setConnectNote(
+                label + " synced. " + (res.body.imported || 0) + " items saved.",
+                false
+              );
+              loadConnections();
+              loadEntries();
+            })
+            .catch(function () {
+              btn.disabled = false;
+              setConnectNote("Could not sync " + label + ". Try again.", true);
+            });
+        }
+
+        function runDisconnect(url, payload, label) {
+          setConnectNote("Disconnecting " + label + "…", false);
+          postJson(url, payload)
+            .then(parseResponse)
+            .then(function (res) {
+              if (!res.ok) throw new Error("disconnect failed");
+              setConnectNote(label + " disconnected. Imported items were removed.", false);
+              loadConnections();
+              loadEntries();
+            })
+            .catch(function () {
+              setConnectNote("Could not disconnect " + label + ". Try again.", true);
+            });
+        }
+
+        function postJson(url, data, method) {
+          return fetch(url, {
+            method: method || "POST",
+            headers: { "Content-Type": "application/json" },
+            body: data ? JSON.stringify(data) : undefined
+          });
+        }
+
+        function formatTime(iso) {
+          var d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return "";
+          try {
+            return d.toLocaleString(undefined, {
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit"
+            });
+          } catch (e) {
+            return d.toISOString().slice(0, 16).replace("T", " ");
+          }
+        }
+
+        function renderEntries(list) {
+          entriesEl.textContent = "";
+          countEl.textContent = String(list.length);
+          emptyEl.hidden = list.length > 0;
+          list.forEach(function (item) {
+            var li = document.createElement("li");
+            li.className = "entry";
+
+            var chip = document.createElement("span");
+            chip.className = "chip";
+            chip.textContent = item.kindLabel || item.kind;
+
+            var body = document.createElement("div");
+            body.className = "entry-body";
+            var p = document.createElement("p");
+            p.className = "entry-note" + (item.note ? "" : " is-empty");
+            p.textContent = item.note || "No note";
+            var time = document.createElement("span");
+            time.className = "entry-time";
+            var srcName =
+              item.source === "whoop" ? "WHOOP" : item.source === "garmin" ? "Garmin" : "";
+            time.textContent = formatTime(item.loggedAt) + (srcName ? " · " + srcName : "");
+            body.appendChild(p);
+            body.appendChild(time);
+
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "del";
+            del.textContent = "Delete";
+            del.addEventListener("click", function () {
+              del.disabled = true;
+              postJson("/api/entries?id=" + encodeURIComponent(item.id), null, "DELETE")
+                .then(function (r) {
+                  if (!r.ok) throw new Error("delete failed");
+                  return loadEntries();
+                })
+                .catch(function () {
+                  del.disabled = false;
+                  entryErr.textContent = "Could not delete that entry. Try again.";
+                });
+            });
+
+            li.appendChild(chip);
+            li.appendChild(body);
+            li.appendChild(del);
+            entriesEl.appendChild(li);
+          });
+        }
+
+        function loadEntries() {
+          return fetch("/api/entries", { cache: "no-store" })
+            .then(function (r) {
+              if (r.status === 401) {
+                showGate();
+                return null;
+              }
+              if (!r.ok) throw new Error("load failed");
+              return r.json();
+            })
+            .then(function (data) {
+              if (data) renderEntries(data.entries || []);
+            })
+            .catch(function () {
+              entryErr.textContent = "Could not load your entries. Check the server status below.";
+            });
+        }
+
+        function loadMe() {
+          return fetch("/api/auth/me", { cache: "no-store" })
+            .then(function (r) {
+              if (!r.ok) return null;
+              return r.json();
+            })
+            .then(function (data) {
+              if (data && data.user) showApp(data.user);
+              else showGate();
+            })
+            .catch(function () {
+              showGate();
+            });
+        }
+
+        function loadHealth() {
+          return fetch("/api/health", { cache: "no-store" })
+            .then(function (r) {
+              return r.json();
+            })
+            .then(function (h) {
+              dot.classList.toggle("ok", Boolean(h.ok));
+              statusText.textContent = h.ok
+                ? "Server is up. Database is connected."
+                : h.db
+                  ? "Server is up. Database error."
+                  : h.db
+                    ? "Server is up. Database is not connected yet."
+                    : "Server is up. Database is not connected yet.";
+              googleBtn.hidden = !h.googleAuth;
+            })
+            .catch(function () {
+              statusText.textContent = "Cannot reach the server.";
+            });
+        }
+
+        codeForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          setCodeError("");
+          var value = codeInput.value;
+          if (!value.trim()) {
+            setCodeError("Type your access code.");
+            codeInput.focus();
+            return;
+          }
+          codeSubmit.disabled = true;
+          postJson("/api/auth/code", { code: value })
+            .then(function (r) {
+              return r.json().then(function (body) {
+                return { ok: r.ok, body: body };
+              });
+            })
+            .then(function (res) {
+              codeSubmit.disabled = false;
+              if (!res.ok) {
+                if (res.body && res.body.error === "bad_code") {
+                  setCodeError("That code is not right. Check it and try again.");
+                } else if (res.body && res.body.error === "db_not_configured") {
+                  setCodeError("The server database is not connected yet.");
+                } else {
+                  setCodeError("Something went wrong. Please try again.");
+                }
+                codeInput.focus();
+                codeInput.select();
+                return;
+              }
+              codeInput.value = "";
+              showApp(res.body.user);
+            })
+            .catch(function () {
+              codeSubmit.disabled = false;
+              setCodeError("Cannot reach the server. Please try again.");
+            });
+        });
+
+        codeInput.addEventListener("input", function () {
+          if (codeInput.getAttribute("aria-invalid") === "true") setCodeError("");
+        });
+
+        entryForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          entryErr.textContent = "";
+          var kind = entryKind.value;
+          var note = entryNote.value.trim();
+          entrySubmit.disabled = true;
+          postJson("/api/entries", { kind: kind, note: note })
+            .then(function (r) {
+              if (r.status === 401) {
+                showGate();
+                return null;
+              }
+              if (!r.ok) throw new Error("save failed");
+              return r.json();
+            })
+            .then(function (data) {
+              entrySubmit.disabled = false;
+              if (!data) return;
+              entryNote.value = "";
+              return loadEntries();
+            })
+            .catch(function () {
+              entrySubmit.disabled = false;
+              entryErr.textContent = "Could not save that entry. Try again.";
+            });
+        });
+
+        document.getElementById("logout").addEventListener("click", function () {
+          fetch("/api/auth/logout", { method: "POST" }).then(function () {
+            location.href = "/";
+          });
+        });
+
+        whoopSync.addEventListener("click", function () {
+          runSync("/api/connect/whoop/sync", null, "WHOOP", whoopSync);
+        });
+
+        whoopDisconnect.addEventListener("click", function () {
+          runDisconnect("/api/connect/whoop/disconnect", null, "WHOOP");
+        });
+
+        garminForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var key = garminKey.value.trim();
+          if (key.length < 10) {
+            setConnectNote("Paste your Garmin personal API key first.", true);
+            return;
+          }
+          garminConnect.disabled = true;
+          setConnectNote("Checking your Garmin key…", false);
+          postJson("/api/connect/garmin", { action: "connect", apiKey: key })
+            .then(parseResponse)
+            .then(function (res) {
+              garminConnect.disabled = false;
+              if (!res.ok) {
+                setConnectNote(
+                  res.body && res.body.error === "bad_key"
+                    ? "Garmin did not accept that key."
+                    : "Could not connect Garmin. Try again.",
+                  true
+                );
+                return;
+              }
+              garminKey.value = "";
+              setConnectNote(
+                "Garmin connected. " + (res.body.imported || 0) + " items saved.",
+                false
+              );
+              loadConnections();
+              loadEntries();
+            })
+            .catch(function () {
+              garminConnect.disabled = false;
+              setConnectNote("Could not connect Garmin. Try again.", true);
+            });
+        });
+
+        garminSync.addEventListener("click", function () {
+          runSync("/api/connect/garmin", { action: "sync" }, "Garmin", garminSync);
+        });
+
+        garminDisconnect.addEventListener("click", function () {
+          runDisconnect("/api/connect/garmin", { action: "disconnect" }, "Garmin");
+        });
+
+        // A code passed from the landing page signs this browser in once.
+        var params = new URLSearchParams(location.search);
+        var incomingCode = params.get("code");
+        var authError = params.get("auth_error");
+        var connectedParam = params.get("connected");
+        var connectError = params.get("connect_error");
+        if (authError) {
+          history.replaceState(null, "", "/");
+          setCodeError(authErrors[authError] || "Sign-in failed. Please try again.");
+        }
+        if (connectedParam === "whoop") {
+          setConnectNote("WHOOP is connected.", false);
+        }
+        if (connectError) {
+          var connectErrors = {
+            whoop_not_configured: "WHOOP keys are not set yet.",
+            access_denied: "WHOOP sign-in was cancelled.",
+            state_mismatch: "The WHOOP sign-in link expired. Try again.",
+            token_failed: "WHOOP did not complete the sign-in. Try again.",
+            signin_required: "Sign in to Akosian first."
+          };
+          setConnectNote(
+            connectErrors[connectError] || "Could not connect that service. Try again.",
+            true
+          );
+        }
+        if (connectedParam || connectError) {
+          var cleanParams = new URLSearchParams(location.search);
+          cleanParams.delete("connected");
+          cleanParams.delete("synced");
+          cleanParams.delete("connect_error");
+          var rest = cleanParams.toString();
+          history.replaceState(null, "", "/" + (rest ? "?" + rest : ""));
+        }
+
+        loadHealth();
+
+        if (incomingCode) {
+          history.replaceState(null, "", "/");
+          postJson("/api/auth/code", { code: incomingCode })
+            .then(function (r) {
+              return r.json().then(function (body) {
+                return { ok: r.ok, body: body };
+              });
+            })
+            .then(function (res) {
+              if (res.ok && res.body && res.body.user) {
+                showApp(res.body.user);
+                return;
+              }
+              if (res.body && res.body.error === "bad_code") {
+                setCodeError("That code is not right. Check it and try again.");
+              }
+              loadMe();
+            })
+            .catch(function () {
+              loadMe();
+            });
+        } else {
+          loadMe();
+        }
+      })();
+    </script>
   </body>
 </html>
