@@ -5,382 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Akosian — Web app</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --paper: #f2f2f0;
-        --card: #ffffff;
-        --ink: #0b0b0d;
-        --mute: #6b6b73;
-        --line: rgba(11, 11, 13, 0.12);
-        --signal: #c8371f;
-        --ok: #1a8f4a;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html,
-      body {
-        margin: 0;
-      }
-      body {
-        min-height: 100vh;
-        background: var(--paper);
-        color: var(--ink);
-        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      .top {
-        border-bottom: 1px solid var(--line);
-      }
-      .top-inner {
-        width: min(760px, 100%);
-        margin: 0 auto;
-        padding: 16px 24px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-      }
-      .brand {
-        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-        font-size: 1.5rem;
-        letter-spacing: -0.02em;
-        color: inherit;
-        text-decoration: none;
-      }
-      .who {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        min-width: 0;
-        font-size: 0.88rem;
-        color: var(--mute);
-      }
-      .who span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      main {
-        width: min(760px, 100%);
-        margin: 0 auto;
-        padding: 44px 24px 64px;
-      }
-      .kicker {
-        margin: 0 0 10px;
-        font-size: 0.72rem;
-        font-weight: 600;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--mute);
-      }
-      h1 {
-        margin: 0;
-        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
-        font-weight: 400;
-        font-size: clamp(2rem, 6vw, 3rem);
-        letter-spacing: -0.025em;
-        line-height: 1.05;
-      }
-      .sub {
-        margin: 14px 0 0;
-        padding: 0;
-        max-width: 46ch;
-        color: var(--mute);
-        line-height: 1.5;
-      }
-      .card {
-        margin-top: 24px;
-        padding: 22px;
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        background: var(--card);
-      }
-      label {
-        display: block;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--mute);
-        margin-bottom: 8px;
-      }
-      input[type="text"],
-      input[type="password"],
-      select {
-        width: 100%;
-        padding: 13px 14px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        background: #fff;
-        color: var(--ink);
-        font: inherit;
-        outline: none;
-      }
-      input[type="text"]:focus,
-      input[type="password"]:focus,
-      select:focus {
-        border-color: var(--ink);
-        box-shadow: 0 0 0 3px rgba(11, 11, 13, 0.08);
-      }
-      input[aria-invalid="true"] {
-        border-color: var(--signal);
-      }
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        padding: 13px 20px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: #fff;
-        color: var(--ink);
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-        text-decoration: none;
-      }
-      .btn.primary {
-        border-color: transparent;
-        background: var(--ink);
-        color: #fff;
-      }
-      .btn.wide {
-        width: 100%;
-        margin-top: 14px;
-      }
-      .btn:disabled {
-        opacity: 0.55;
-        cursor: default;
-      }
-      .link {
-        border: 0;
-        padding: 0;
-        background: none;
-        color: inherit;
-        font: inherit;
-        text-decoration: underline;
-        cursor: pointer;
-      }
-      form .btn {
-        margin-top: 14px;
-      }
-      .err {
-        margin: 10px 0 0;
-        min-height: 1.2em;
-        font-size: 0.86rem;
-        color: var(--signal);
-      }
-      .err:empty {
-        display: none;
-      }
-      .alt {
-        margin: 18px 0 0;
-        text-align: center;
-        font-size: 0.86rem;
-        color: var(--mute);
-      }
-      .add {
-        margin-top: 28px;
-        padding: 16px;
-      }
-      .add-row {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-      }
-      .add-row select {
-        flex: 0 0 132px;
-      }
-      .add-row input {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-      .add-row .btn {
-        margin-top: 0;
-        flex: 0 0 auto;
-      }
-      .list-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        margin: 34px 2px 10px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--mute);
-      }
-      .entries {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        background: var(--card);
-        overflow: hidden;
-      }
-      .entries:empty {
-        display: none;
-      }
-      .entry {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 14px 18px;
-      }
-      .entry + .entry {
-        border-top: 1px solid var(--line);
-      }
-      .chip {
-        flex: 0 0 auto;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: var(--paper);
-        font-size: 0.76rem;
-        font-weight: 600;
-      }
-      .entry-body {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-      .entry-note {
-        margin: 0;
-        line-height: 1.4;
-        overflow-wrap: anywhere;
-      }
-      .entry-note.is-empty {
-        color: var(--mute);
-      }
-      .entry-time {
-        display: block;
-        margin-top: 3px;
-        font-size: 0.78rem;
-        color: var(--mute);
-      }
-      .del {
-        flex: 0 0 auto;
-        border: 0;
-        background: none;
-        padding: 6px;
-        border-radius: 8px;
-        color: var(--mute);
-        font: inherit;
-        font-size: 0.82rem;
-        cursor: pointer;
-      }
-      .del:hover {
-        color: var(--signal);
-      }
-      .empty {
-        margin: 0;
-        padding: 26px 18px;
-        border: 1px dashed var(--line);
-        border-radius: 18px;
-        text-align: center;
-        color: var(--mute);
-        font-size: 0.92rem;
-      }
-      .status {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 40px;
-        font-size: 0.8rem;
-        color: var(--mute);
-      }
-      .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--signal);
-      }
-      .dot.ok {
-        background: var(--ok);
-      }
-      .conn-card {
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        background: var(--card);
-        overflow: hidden;
-      }
-      .conn-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        padding: 15px 18px;
-        flex-wrap: wrap;
-      }
-      .conn-row + .conn-row {
-        border-top: 1px solid var(--line);
-      }
-      .conn-main {
-        min-width: 0;
-        flex: 1 1 190px;
-      }
-      .conn-main strong {
-        display: block;
-        font-size: 0.98rem;
-      }
-      .conn-sub {
-        display: block;
-        margin-top: 3px;
-        font-size: 0.82rem;
-        color: var(--mute);
-      }
-      .conn-actions {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .btn.small {
-        padding: 9px 16px;
-        font-size: 0.86rem;
-      }
-      .key-form {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 0;
-      }
-      .key-form input {
-        width: 180px;
-        padding: 9px 12px;
-        border-radius: 10px;
-        font-size: 0.86rem;
-      }
-      .key-form .btn {
-        margin-top: 0;
-      }
-      .conn-note {
-        margin: 10px 2px 0;
-        min-height: 1.2em;
-        font-size: 0.84rem;
-        color: var(--mute);
-      }
-      .conn-note.is-error {
-        color: var(--signal);
-      }
-      [hidden] {
-        display: none !important;
-      }
-      @media (max-width: 560px) {
-        .add-row {
-          flex-wrap: wrap;
-        }
-        .add-row select {
-          flex: 1 1 100%;
-        }
-        .add-row input {
-          flex: 1 1 100%;
-        }
-        .add-row .btn {
-          flex: 1 1 100%;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="/app.css" />
+    <script src="/app.js" defer></script>
   </head>
   <body>
     <header class="top">
@@ -419,9 +45,149 @@
       </section>
 
       <section id="appView" hidden>
-        <p class="kicker">Your log</p>
-        <h1 id="greet">Hello.</h1>
-        <p class="sub">Write it down. It stays in your account.</p>
+        <div class="ov-head">
+          <div>
+            <h1 class="ov-title">Overview</h1>
+            <p class="ov-date" id="ovDate">Today</p>
+          </div>
+          <div class="ov-actions">
+            <button class="icon-pill" id="ovSync" type="button" aria-label="Sync health data" title="Sync">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 11a8 8 0 0 0-14.7-3M4 4v4h4M4 13a8 8 0 0 0 14.7 3M20 20v-4h-4"/>
+              </svg>
+            </button>
+            <a class="status-pill is-warn" id="ovStatus" href="#wearables">
+              <span class="status-dot"></span>
+              <span id="ovStatusText">Not connected</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="bands-card">
+          <div class="gauge-wrap" id="sleepGauge" role="img" aria-label="Sleep score"></div>
+          <div class="ring-divider" aria-hidden="true"></div>
+          <div class="gauge-wrap" id="strainGauge" role="img" aria-label="Strain score"></div>
+        </div>
+
+        <h2 class="ov-section" id="todayTitle">Today</h2>
+        <div class="snapshot-row">
+          <div class="snapshot-card">
+            <span class="snap-icon" style="--c: #55a477" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 5.5c1.7 0 3 1.5 3 3.2 0 1.5-1 2.3-1.6 3.3-.5.9-.5 2 0 2.8.4.7.3 1.9-.8 2.1-1.6.3-2.9-1-2.9-2.8 0-1.6.9-2.5 1.2-3.9.3-1.4-.2-2.3-.2-3.2 0-.9.5-1.5 1.3-1.5ZM15.5 9c1.8 0 3.1 1.6 3.1 3.4 0 1.5-1 2.4-1.6 3.4-.5.9-.5 2.1 0 2.9.4.8.3 2-.9 2.2-1.6.3-3-1-3-2.9 0-1.7.9-2.6 1.2-4.1.3-1.5-.1-2.4-.1-3.4 0-.9.5-1.5 1.3-1.5Z"/>
+              </svg>
+            </span>
+            <span class="snap-label">Steps</span>
+            <span class="snap-value is-empty" id="ovSteps">—</span>
+          </div>
+          <div class="snapshot-card">
+            <span class="snap-icon" style="--c: #d69a43" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3c.8 3.2 4.5 5.2 4.5 9.8A4.5 4.5 0 0 1 12 17.3a4.5 4.5 0 0 1-4.5-4.5c0-1.8.9-2.8 1.8-3.8.1 1.6.9 2.6 1.7 2.6 0-3.4-.1-6 1-8.6Z"/>
+                <path d="M9.2 20.5h5.6"/>
+              </svg>
+            </span>
+            <span class="snap-label">Active cal</span>
+            <span class="snap-value is-empty" id="ovCal">—</span>
+            <span class="snap-unit" id="ovCalUnit" hidden>kcal</span>
+          </div>
+          <div class="snapshot-card">
+            <span class="snap-icon" style="--c: #5b7be1" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="2.2"/>
+                <circle cx="18" cy="18" r="2.2"/>
+                <path d="M8.2 6H13a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-2a3 3 0 0 0-3 3v0a3 3 0 0 0 3 3h4.8"/>
+              </svg>
+            </span>
+            <span class="snap-label">Distance</span>
+            <span class="snap-value is-empty" id="ovDist">—</span>
+          </div>
+        </div>
+
+        <h2 class="ov-section">Vitals</h2>
+        <div class="vital-grid">
+          <div class="vital-card is-empty" id="ovHrvCard" style="--c: #e56f63">
+            <span class="vital-accent" aria-hidden="true"></span>
+            <div class="vital-top">
+              <span class="vital-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 2.5-6H22"/></svg>
+              </span>
+              <span class="vital-label">HRV</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="ovHrv">—</span>
+              <span class="vital-unit" id="ovHrvUnit" hidden>ms</span>
+            </div>
+          </div>
+          <div class="vital-card is-empty" id="ovRhrCard" style="--c: #e56f63">
+            <span class="vital-accent" aria-hidden="true"></span>
+            <div class="vital-top">
+              <span class="vital-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.8A4 4 0 0 1 12 7.6a4 4 0 0 1 7 2.6C19 15.6 12 20 12 20Z"/><path d="M5 12h4l1.5-2.5L13 14l1.5-2H19"/></svg>
+              </span>
+              <span class="vital-label">Resting HR</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="ovRhr">—</span>
+              <span class="vital-unit" id="ovRhrUnit" hidden>bpm</span>
+            </div>
+          </div>
+          <div class="vital-card is-empty" id="ovSleepCard" style="--c: #6b83a5">
+            <span class="vital-accent" aria-hidden="true"></span>
+            <div class="vital-top">
+              <span class="vital-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+              </span>
+              <span class="vital-label">Sleep</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="ovSleep">—</span>
+            </div>
+          </div>
+          <div class="vital-card is-empty" id="ovRespCard" style="--c: #6b83a5">
+            <span class="vital-accent" aria-hidden="true"></span>
+            <div class="vital-top">
+              <span class="vital-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v7"/><path d="M12 11c-3.2 0-5.5 2.3-5.5 5.4V19h2.2c2 0 3.3-1.2 3.3-3.2V11ZM12 11c3.2 0 5.5 2.3 5.5 5.4V19h-2.2c-2 0-3.3-1.2-3.3-3.2V11Z"/></svg>
+              </span>
+              <span class="vital-label">Resp. rate</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="ovResp">—</span>
+              <span class="vital-unit" id="ovRespUnit" hidden>rpm</span>
+            </div>
+          </div>
+          <div class="vital-card is-empty" id="ovSpo2Card" style="--c: #e56f63">
+            <span class="vital-accent" aria-hidden="true"></span>
+            <div class="vital-top">
+              <span class="vital-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.2 6 10.6a6 6 0 0 1-12 0c0-4.4 6-10.6 6-10.6Z"/></svg>
+              </span>
+              <span class="vital-label">Blood O₂</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="ovSpo2">—</span>
+              <span class="vital-unit" id="ovSpo2Unit" hidden>%</span>
+            </div>
+          </div>
+          <div class="vital-card is-empty" id="ovHrCard" style="--c: #e56f63">
+            <span class="vital-accent" aria-hidden="true"></span>
+            <div class="vital-top">
+              <span class="vital-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.8A4 4 0 0 1 12 7.6a4 4 0 0 1 7 2.6C19 15.6 12 20 12 20Z"/></svg>
+              </span>
+              <span class="vital-label">Avg HR</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="ovHr">—</span>
+              <span class="vital-unit" id="ovHrUnit" hidden>bpm</span>
+            </div>
+          </div>
+        </div>
+        <p class="ov-note" id="ovNote" hidden>Connect Garmin or WHOOP below and sync to fill the Overview.</p>
+
+        <h2 class="ov-section">Your log</h2>
+        <p class="ov-sub">Write it down. It stays in your account.</p>
 
         <form class="card add" id="entryForm" novalidate>
           <div class="add-row">
@@ -443,7 +209,7 @@
         <ul class="entries" id="entries"></ul>
         <p class="empty" id="empty">No entries yet. Add one above.</p>
 
-        <div class="list-head"><span>Wearables</span><span>Auto sync</span></div>
+        <div class="list-head" id="wearables"><span>Wearables</span><span>Auto sync</span></div>
         <div class="conn-card">
           <div class="conn-row">
             <div class="conn-main">
@@ -479,489 +245,5 @@
         <span id="statusText">Checking the server…</span>
       </div>
     </main>
-
-    <script>
-      (function () {
-        var gateView = document.getElementById("gateView");
-        var appView = document.getElementById("appView");
-        var who = document.getElementById("who");
-        var whoName = document.getElementById("whoName");
-        var codeForm = document.getElementById("codeForm");
-        var codeInput = document.getElementById("code");
-        var codeErr = document.getElementById("codeErr");
-        var codeSubmit = document.getElementById("codeSubmit");
-        var googleBtn = document.getElementById("googleBtn");
-        var entryForm = document.getElementById("entryForm");
-        var entryKind = document.getElementById("entryKind");
-        var entryNote = document.getElementById("entryNote");
-        var entryErr = document.getElementById("entryErr");
-        var entrySubmit = document.getElementById("entrySubmit");
-        var entriesEl = document.getElementById("entries");
-        var emptyEl = document.getElementById("empty");
-        var countEl = document.getElementById("count");
-        var greet = document.getElementById("greet");
-        var dot = document.getElementById("dot");
-        var statusText = document.getElementById("statusText");
-        var whoopConnect = document.getElementById("whoopConnect");
-        var whoopSync = document.getElementById("whoopSync");
-        var whoopDisconnect = document.getElementById("whoopDisconnect");
-        var whoopSub = document.getElementById("whoopSub");
-        var garminForm = document.getElementById("garminForm");
-        var garminKey = document.getElementById("garminKey");
-        var garminConnect = document.getElementById("garminConnect");
-        var garminSync = document.getElementById("garminSync");
-        var garminDisconnect = document.getElementById("garminDisconnect");
-        var garminSub = document.getElementById("garminSub");
-        var connectNote = document.getElementById("connectNote");
-        var whoopReady = false;
-        var authErrors = {
-          access_denied: "Google sign-in was cancelled.",
-          state_mismatch: "The sign-in link expired. Please try again.",
-          token_exchange_failed: "Google did not complete the sign-in. Please try again.",
-          profile_failed: "Google did not share your profile. Please try again.",
-          google_not_configured: "Google sign-in is not set up yet.",
-          server_error: "Something went wrong on the server. Please try again."
-        };
-        var current = null;
-
-        function setCodeError(text) {
-          codeErr.textContent = text || "";
-          if (text) codeInput.setAttribute("aria-invalid", "true");
-          else codeInput.removeAttribute("aria-invalid");
-        }
-
-        function showGate() {
-          current = null;
-          appView.hidden = true;
-          who.hidden = true;
-          gateView.hidden = false;
-        }
-
-        function showApp(user) {
-          current = user;
-          gateView.hidden = true;
-          appView.hidden = false;
-          who.hidden = false;
-          var label = user.email || user.name || "Signed in";
-          whoName.textContent = label;
-          greet.textContent = user.name && user.name !== "Web user" ? "Hello, " + user.name.split(" ")[0] + "." : "Hello.";
-          loadEntries();
-          loadConnections();
-        }
-
-        function setConnectNote(text, isError) {
-          connectNote.textContent = text || "";
-          connectNote.classList.toggle("is-error", Boolean(isError));
-        }
-
-        function applyConnections(list, configured) {
-          whoopReady = Boolean(configured && configured.whoop);
-          var byProvider = {};
-          (list || []).forEach(function (c) {
-            byProvider[c.provider] = c;
-          });
-          var w = byProvider.whoop;
-          if (w) {
-            whoopConnect.hidden = true;
-            whoopSync.hidden = false;
-            whoopDisconnect.hidden = false;
-            whoopSub.textContent =
-              (w.account_label ? w.account_label + " · " : "") +
-              "Connected" +
-              (w.last_sync_at ? " · synced " + formatTime(w.last_sync_at) : "");
-          } else {
-            whoopConnect.hidden = !whoopReady;
-            whoopSync.hidden = true;
-            whoopDisconnect.hidden = true;
-            whoopSub.textContent = whoopReady
-              ? "Sleep, recovery and workouts"
-              : "Needs WHOOP developer keys";
-          }
-          var g = byProvider.garmin;
-          if (g) {
-            garminForm.hidden = true;
-            garminSync.hidden = false;
-            garminDisconnect.hidden = false;
-            garminSub.textContent =
-              "Connected" + (g.last_sync_at ? " · synced " + formatTime(g.last_sync_at) : "");
-          } else {
-            garminForm.hidden = false;
-            garminSync.hidden = true;
-            garminDisconnect.hidden = true;
-            garminSub.textContent = "Sleep, steps, HRV and workouts";
-          }
-        }
-
-        function loadConnections() {
-          return fetch("/api/connections", { cache: "no-store" })
-            .then(function (r) {
-              if (!r.ok) throw new Error("connections failed");
-              return r.json();
-            })
-            .then(function (data) {
-              applyConnections(data.connections, data.configured);
-            })
-            .catch(function () {});
-        }
-
-        function parseResponse(r) {
-          return r.json().then(function (body) {
-            return { ok: r.ok, body: body };
-          });
-        }
-
-        function runSync(url, payload, label, btn) {
-          btn.disabled = true;
-          setConnectNote("Syncing " + label + "…", false);
-          postJson(url, payload)
-            .then(parseResponse)
-            .then(function (res) {
-              btn.disabled = false;
-              if (!res.ok) throw new Error("sync failed");
-              setConnectNote(
-                label + " synced. " + (res.body.imported || 0) + " items saved.",
-                false
-              );
-              loadConnections();
-              loadEntries();
-            })
-            .catch(function () {
-              btn.disabled = false;
-              setConnectNote("Could not sync " + label + ". Try again.", true);
-            });
-        }
-
-        function runDisconnect(url, payload, label) {
-          setConnectNote("Disconnecting " + label + "…", false);
-          postJson(url, payload)
-            .then(parseResponse)
-            .then(function (res) {
-              if (!res.ok) throw new Error("disconnect failed");
-              setConnectNote(label + " disconnected. Imported items were removed.", false);
-              loadConnections();
-              loadEntries();
-            })
-            .catch(function () {
-              setConnectNote("Could not disconnect " + label + ". Try again.", true);
-            });
-        }
-
-        function postJson(url, data, method) {
-          return fetch(url, {
-            method: method || "POST",
-            headers: { "Content-Type": "application/json" },
-            body: data ? JSON.stringify(data) : undefined
-          });
-        }
-
-        function formatTime(iso) {
-          var d = new Date(iso);
-          if (Number.isNaN(d.getTime())) return "";
-          try {
-            return d.toLocaleString(undefined, {
-              month: "short",
-              day: "numeric",
-              hour: "numeric",
-              minute: "2-digit"
-            });
-          } catch (e) {
-            return d.toISOString().slice(0, 16).replace("T", " ");
-          }
-        }
-
-        function renderEntries(list) {
-          entriesEl.textContent = "";
-          countEl.textContent = String(list.length);
-          emptyEl.hidden = list.length > 0;
-          list.forEach(function (item) {
-            var li = document.createElement("li");
-            li.className = "entry";
-
-            var chip = document.createElement("span");
-            chip.className = "chip";
-            chip.textContent = item.kindLabel || item.kind;
-
-            var body = document.createElement("div");
-            body.className = "entry-body";
-            var p = document.createElement("p");
-            p.className = "entry-note" + (item.note ? "" : " is-empty");
-            p.textContent = item.note || "No note";
-            var time = document.createElement("span");
-            time.className = "entry-time";
-            var srcName =
-              item.source === "whoop" ? "WHOOP" : item.source === "garmin" ? "Garmin" : "";
-            time.textContent = formatTime(item.loggedAt) + (srcName ? " · " + srcName : "");
-            body.appendChild(p);
-            body.appendChild(time);
-
-            var del = document.createElement("button");
-            del.type = "button";
-            del.className = "del";
-            del.textContent = "Delete";
-            del.addEventListener("click", function () {
-              del.disabled = true;
-              postJson("/api/entries?id=" + encodeURIComponent(item.id), null, "DELETE")
-                .then(function (r) {
-                  if (!r.ok) throw new Error("delete failed");
-                  return loadEntries();
-                })
-                .catch(function () {
-                  del.disabled = false;
-                  entryErr.textContent = "Could not delete that entry. Try again.";
-                });
-            });
-
-            li.appendChild(chip);
-            li.appendChild(body);
-            li.appendChild(del);
-            entriesEl.appendChild(li);
-          });
-        }
-
-        function loadEntries() {
-          return fetch("/api/entries", { cache: "no-store" })
-            .then(function (r) {
-              if (r.status === 401) {
-                showGate();
-                return null;
-              }
-              if (!r.ok) throw new Error("load failed");
-              return r.json();
-            })
-            .then(function (data) {
-              if (data) renderEntries(data.entries || []);
-            })
-            .catch(function () {
-              entryErr.textContent = "Could not load your entries. Check the server status below.";
-            });
-        }
-
-        function loadMe() {
-          return fetch("/api/auth/me", { cache: "no-store" })
-            .then(function (r) {
-              if (!r.ok) return null;
-              return r.json();
-            })
-            .then(function (data) {
-              if (data && data.user) showApp(data.user);
-              else showGate();
-            })
-            .catch(function () {
-              showGate();
-            });
-        }
-
-        function loadHealth() {
-          return fetch("/api/health", { cache: "no-store" })
-            .then(function (r) {
-              return r.json();
-            })
-            .then(function (h) {
-              dot.classList.toggle("ok", Boolean(h.ok));
-              statusText.textContent = h.ok
-                ? "Server is up. Database is connected."
-                : h.db
-                  ? "Server is up. Database error."
-                  : h.db
-                    ? "Server is up. Database is not connected yet."
-                    : "Server is up. Database is not connected yet.";
-              googleBtn.hidden = !h.googleAuth;
-            })
-            .catch(function () {
-              statusText.textContent = "Cannot reach the server.";
-            });
-        }
-
-        codeForm.addEventListener("submit", function (event) {
-          event.preventDefault();
-          setCodeError("");
-          var value = codeInput.value;
-          if (!value.trim()) {
-            setCodeError("Type your access code.");
-            codeInput.focus();
-            return;
-          }
-          codeSubmit.disabled = true;
-          postJson("/api/auth/code", { code: value })
-            .then(function (r) {
-              return r.json().then(function (body) {
-                return { ok: r.ok, body: body };
-              });
-            })
-            .then(function (res) {
-              codeSubmit.disabled = false;
-              if (!res.ok) {
-                if (res.body && res.body.error === "bad_code") {
-                  setCodeError("That code is not right. Check it and try again.");
-                } else if (res.body && res.body.error === "db_not_configured") {
-                  setCodeError("The server database is not connected yet.");
-                } else {
-                  setCodeError("Something went wrong. Please try again.");
-                }
-                codeInput.focus();
-                codeInput.select();
-                return;
-              }
-              codeInput.value = "";
-              showApp(res.body.user);
-            })
-            .catch(function () {
-              codeSubmit.disabled = false;
-              setCodeError("Cannot reach the server. Please try again.");
-            });
-        });
-
-        codeInput.addEventListener("input", function () {
-          if (codeInput.getAttribute("aria-invalid") === "true") setCodeError("");
-        });
-
-        entryForm.addEventListener("submit", function (event) {
-          event.preventDefault();
-          entryErr.textContent = "";
-          var kind = entryKind.value;
-          var note = entryNote.value.trim();
-          entrySubmit.disabled = true;
-          postJson("/api/entries", { kind: kind, note: note })
-            .then(function (r) {
-              if (r.status === 401) {
-                showGate();
-                return null;
-              }
-              if (!r.ok) throw new Error("save failed");
-              return r.json();
-            })
-            .then(function (data) {
-              entrySubmit.disabled = false;
-              if (!data) return;
-              entryNote.value = "";
-              return loadEntries();
-            })
-            .catch(function () {
-              entrySubmit.disabled = false;
-              entryErr.textContent = "Could not save that entry. Try again.";
-            });
-        });
-
-        document.getElementById("logout").addEventListener("click", function () {
-          fetch("/api/auth/logout", { method: "POST" }).then(function () {
-            location.href = "/";
-          });
-        });
-
-        whoopSync.addEventListener("click", function () {
-          runSync("/api/connect/whoop/sync", null, "WHOOP", whoopSync);
-        });
-
-        whoopDisconnect.addEventListener("click", function () {
-          runDisconnect("/api/connect/whoop/disconnect", null, "WHOOP");
-        });
-
-        garminForm.addEventListener("submit", function (event) {
-          event.preventDefault();
-          var key = garminKey.value.trim();
-          if (key.length < 10) {
-            setConnectNote("Paste your Garmin personal API key first.", true);
-            return;
-          }
-          garminConnect.disabled = true;
-          setConnectNote("Checking your Garmin key…", false);
-          postJson("/api/connect/garmin", { action: "connect", apiKey: key })
-            .then(parseResponse)
-            .then(function (res) {
-              garminConnect.disabled = false;
-              if (!res.ok) {
-                setConnectNote(
-                  res.body && res.body.error === "bad_key"
-                    ? "Garmin did not accept that key."
-                    : "Could not connect Garmin. Try again.",
-                  true
-                );
-                return;
-              }
-              garminKey.value = "";
-              setConnectNote(
-                "Garmin connected. " + (res.body.imported || 0) + " items saved.",
-                false
-              );
-              loadConnections();
-              loadEntries();
-            })
-            .catch(function () {
-              garminConnect.disabled = false;
-              setConnectNote("Could not connect Garmin. Try again.", true);
-            });
-        });
-
-        garminSync.addEventListener("click", function () {
-          runSync("/api/connect/garmin", { action: "sync" }, "Garmin", garminSync);
-        });
-
-        garminDisconnect.addEventListener("click", function () {
-          runDisconnect("/api/connect/garmin", { action: "disconnect" }, "Garmin");
-        });
-
-        // A code passed from the landing page signs this browser in once.
-        var params = new URLSearchParams(location.search);
-        var incomingCode = params.get("code");
-        var authError = params.get("auth_error");
-        var connectedParam = params.get("connected");
-        var connectError = params.get("connect_error");
-        if (authError) {
-          history.replaceState(null, "", "/");
-          setCodeError(authErrors[authError] || "Sign-in failed. Please try again.");
-        }
-        if (connectedParam === "whoop") {
-          setConnectNote("WHOOP is connected.", false);
-        }
-        if (connectError) {
-          var connectErrors = {
-            whoop_not_configured: "WHOOP keys are not set yet.",
-            access_denied: "WHOOP sign-in was cancelled.",
-            state_mismatch: "The WHOOP sign-in link expired. Try again.",
-            token_failed: "WHOOP did not complete the sign-in. Try again.",
-            signin_required: "Sign in to Akosian first."
-          };
-          setConnectNote(
-            connectErrors[connectError] || "Could not connect that service. Try again.",
-            true
-          );
-        }
-        if (connectedParam || connectError) {
-          var cleanParams = new URLSearchParams(location.search);
-          cleanParams.delete("connected");
-          cleanParams.delete("synced");
-          cleanParams.delete("connect_error");
-          var rest = cleanParams.toString();
-          history.replaceState(null, "", "/" + (rest ? "?" + rest : ""));
-        }
-
-        loadHealth();
-
-        if (incomingCode) {
-          history.replaceState(null, "", "/");
-          postJson("/api/auth/code", { code: incomingCode })
-            .then(function (r) {
-              return r.json().then(function (body) {
-                return { ok: r.ok, body: body };
-              });
-            })
-            .then(function (res) {
-              if (res.ok && res.body && res.body.user) {
-                showApp(res.body.user);
-                return;
-              }
-              if (res.body && res.body.error === "bad_code") {
-                setCodeError("That code is not right. Check it and try again.");
-              }
-              loadMe();
-            })
-            .catch(function () {
-              loadMe();
-            });
-        } else {
-          loadMe();
-        }
-      })();
-    </script>
   </body>
 </html>
