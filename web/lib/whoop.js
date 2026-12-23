@@ -1,5 +1,5 @@
 import { getSql } from "./db.js";
-import { fmtDur, markSync, num, upsertImported } from "./store.js";
+import { fmtDur, markSync, num, saveMetrics, upsertImported } from "./store.js";
 
 export const WHOOP_API = "https://api.prod.whoop.com/developer";
 export const WHOOP_AUTH_URL = "https://api.prod.whoop.com/oauth/oauth2/auth";
@@ -182,15 +182,76 @@ export function mapWhoopWorkout(rec) {
   };
 }
 
+export function whoopSleepMetrics(rec) {
+  if (!rec) return null;
+  const end = rec.end || rec.start;
+  if (!end) return null;
+  const when = new Date(end);
+  if (Number.isNaN(when.getTime())) return null;
+  const score = recScore(rec);
+  const stage = (score && score.stage_summary) || {};
+  const inBed = num(stage.total_in_bed_time_milli);
+  const awake = num(stage.total_awake_time_milli);
+  let asleepMs = inBed !== null ? Math.max(0, inBed - (awake || 0)) : null;
+  if (asleepMs === null && rec.start && rec.end) {
+    const span = new Date(rec.end) - new Date(rec.start);
+    if (span > 0) asleepMs = span;
+  }
+  if (asleepMs === null) return null;
+  const deep = num(stage.total_slow_wave_sleep_time_milli);
+  const rem = num(stage.total_rem_sleep_time_milli);
+  return {
+    day: when.toISOString().slice(0, 10),
+    metrics: {
+      sleepHours: asleepMs / 3600000,
+      sleepDeepHours: deep !== null ? deep / 3600000 : null,
+      sleepRemHours: rem !== null ? rem / 3600000 : null,
+      sleepAwakeHours: awake !== null ? awake / 3600000 : null,
+      sleepHasStages: deep !== null || rem !== null
+    }
+  };
+}
+
+export function whoopRecoveryMetrics(rec) {
+  const score = recScore(rec);
+  if (!rec || score === null) return null;
+  const when = rec.created_at || rec.updated_at;
+  if (!when) return null;
+  const date = new Date(when);
+  if (Number.isNaN(date.getTime())) return null;
+  return {
+    day: date.toISOString().slice(0, 10),
+    metrics: {
+      hrvMs: num(score.hrv_rmssd_milli),
+      restingHr: num(score.resting_heart_rate),
+      recovery: num(score.recovery_score)
+    }
+  };
+}
+
+export function whoopWorkoutMetrics(rec) {
+  const score = recScore(rec);
+  if (!rec || !rec.start) return null;
+  const when = new Date(rec.start);
+  if (Number.isNaN(when.getTime())) return null;
+  const metrics = {
+    avgHr: score ? num(score.average_heart_rate) : null,
+    distanceM: score ? num(score.distance_meter) : null
+  };
+  if (metrics.avgHr === null && metrics.distanceM === null) return null;
+  return { day: when.toISOString().slice(0, 10), metrics: metrics };
+}
+
 export async function syncWhoop(userId, conn) {
   const sql = getSql();
   try {
     let current = conn;
     const saved = [];
+    const metricRows = [];
     const lists = [
-      ["/v2/activity/sleep?limit=10", mapWhoopSleep],
-      ["/v2/recovery?limit=10", mapWhoopRecovery],
-      ["/v2/activity/workout?limit=10", mapWhoopWorkout]
+      ["/v2/activity/sleep?limit=10", mapWhoopSleep, whoopSleepMetrics],
+      ["/v2/recovery?limit=10", mapWhoopRecovery, whoopRecoveryMetrics],
+      ["/v2/activity/workout?limit=10", mapWhoopWorkout, whoopWorkoutMetrics]
     ];
     for (const pair of lists) {
       const result = await whoopGet(userId, current, pair[0]);
@@ -199,10 +260,15 @@ export async function syncWhoop(userId, conn) {
       for (const rec of records) {
         const item = pair[1](rec);
         if (item) saved.push(item);
+        const mm = pair[2](rec);
+        if (mm) metricRows.push(mm);
       }
     }
     for (const item of saved) {
       await upsertImported(sql, userId, "whoop", item);
+    }
+    for (const mm of metricRows) {
+      await saveMetrics(sql, userId, "whoop", mm.day, mm.metrics);
     }
     await markSync(sql, userId, "whoop", null);
     return { imported: saved.length };

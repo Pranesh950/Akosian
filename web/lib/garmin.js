@@ -1,5 +1,5 @@
 import { getSql } from "./db.js";
-import { fmtDur, markSync, num, parseDate, upsertImported } from "./store.js";
+import { fmtDur, markSync, num, parseDate, saveMetrics, upsertImported } from "./store.js";
 
 export const GARMIN_API = "https://personal.connectapi.garmin.com";
 export const GARMIN_TOKEN_URL =
@@ -117,6 +117,59 @@ export function mapGarminDay(d) {
   };
 }
 
+export function garminActivityMetrics(a) {
+  if (!a) return null;
+  const when = parseDate(a.startTimeGMT) || parseDate(a.startTimeLocal);
+  if (!when) return null;
+  const metrics = {
+    avgHr: num(a.averageHR),
+    distanceM: num(a.distance),
+    activeCalories: num(a.calories)
+  };
+  if (metrics.avgHr === null && metrics.distanceM === null && metrics.activeCalories === null) return null;
+  return { day: when.toISOString().slice(0, 10), metrics: metrics };
+}
+
+export function garminSleepMetrics(s) {
+  if (!s) return null;
+  const day = s.calendarDate || s.sleepDate || String(s.startTimeLocal || "").slice(0, 10);
+  const secs = num(s.sleepTimeSeconds ?? s.totalSleepSeconds ?? s.sleepDurationSeconds);
+  if (!day || secs === null) return null;
+  const deep = num(s.deepSleepSeconds);
+  const rem = num(s.remSleepSeconds);
+  const awake = num(s.awakeSleepSeconds ?? s.awakeTimeSeconds);
+  return {
+    day: day,
+    metrics: {
+      sleepHours: secs / 3600,
+      sleepDeepHours: deep !== null ? deep / 3600 : null,
+      sleepRemHours: rem !== null ? rem / 3600 : null,
+      sleepAwakeHours: awake !== null ? awake / 3600 : null,
+      sleepHasStages: deep !== null || rem !== null
+    }
+  };
+}
+
+export function garminDayMetrics(d) {
+  if (!d) return null;
+  const day = d.calendarDate || d.date || String(d.startTimeLocal || "").slice(0, 10);
+  if (!day) return null;
+  const metrics = {
+    steps: num(d.totalSteps ?? d.steps),
+    activeCalories: num(d.activeKilocalories ?? d.activeCalories ?? d.activeCaloriesKcal),
+    distanceM: num(d.totalDistanceMeters ?? d.totalDistanceM ?? d.distanceMeters),
+    restingHr: num(d.restingHeartRate),
+    hrvMs: num(d.lastNightAvg ?? d.hrvLastNightAvg ?? d.avgOvernightHrv ?? d.hrvValue),
+    respRate: num(d.avgRespirationValue ?? d.avgRespirationRate ?? d.respirationRate),
+    bloodOxygen: num(d.averageSpO2Value ?? d.avgSpO2 ?? d.latestSpO2Value),
+    avgHr: num(d.averageHeartRate ?? d.avgHeartRate)
+  };
+  const hasAny = Object.keys(metrics).some(function (key) {
+    return metrics[key] !== null;
+  });
+  return hasAny ? { day: day, metrics: metrics } : null;
+}
+
 function asList(data, keys) {
   if (Array.isArray(data)) return data;
   if (!data || typeof data !== "object") return [];
@@ -194,6 +247,8 @@ export async function syncGarmin(userId, conn) {
           await upsertImported(sql, userId, "garmin", item);
           imported++;
         }
+        const gm = garminActivityMetrics(raw);
+        if (gm) await saveMetrics(sql, userId, "garmin", gm.day, gm.metrics);
       }
     } catch (e) {
       errors.push("activities");
@@ -211,6 +266,8 @@ export async function syncGarmin(userId, conn) {
           await upsertImported(sql, userId, "garmin", item);
           imported++;
         }
+        const gm = garminSleepMetrics(raw);
+        if (gm) await saveMetrics(sql, userId, "garmin", gm.day, gm.metrics);
       }
     } catch (e) {
       errors.push("sleep");
@@ -228,6 +285,8 @@ export async function syncGarmin(userId, conn) {
           await upsertImported(sql, userId, "garmin", item);
           imported++;
         }
+        const gm = garminDayMetrics(raw);
+        if (gm) await saveMetrics(sql, userId, "garmin", gm.day, gm.metrics);
       }
     } catch (e) {
       errors.push("daily");
