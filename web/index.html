@@ -45,6 +45,12 @@
       </section>
 
       <section id="appView" hidden>
+        <nav class="tabs" aria-label="Sections">
+          <button class="tab is-active" id="tabOverview" type="button" aria-pressed="true">Overview</button>
+          <button class="tab" id="tabSettings" type="button" aria-pressed="false">Settings</button>
+        </nav>
+
+        <div id="overviewPanel">
         <div class="ov-head">
           <div>
             <h1 class="ov-title">Overview</h1>
@@ -56,10 +62,10 @@
                 <path d="M20 11a8 8 0 0 0-14.7-3M4 4v4h4M4 13a8 8 0 0 0 14.7 3M20 20v-4h-4"/>
               </svg>
             </button>
-            <a class="status-pill is-warn" id="ovStatus" href="#wearables">
+            <button class="status-pill is-warn" id="ovStatus" type="button">
               <span class="status-dot"></span>
               <span id="ovStatusText">Not connected</span>
-            </a>
+            </button>
           </div>
         </div>
 
@@ -184,7 +190,7 @@
             </div>
           </div>
         </div>
-        <p class="ov-note" id="ovNote" hidden>Connect Garmin or WHOOP below and sync to fill the Overview.</p>
+        <p class="ov-note" id="ovNote" hidden>Connect Garmin or WHOOP in Settings and sync to fill the Overview.</p>
 
         <h2 class="ov-section">Your log</h2>
         <p class="ov-sub">Write it down. It stays in your account.</p>
@@ -209,35 +215,47 @@
         <ul class="entries" id="entries"></ul>
         <p class="empty" id="empty">No entries yet. Add one above.</p>
 
-        <div class="list-head" id="wearables"><span>Wearables</span><span>Auto sync</span></div>
-        <div class="conn-card">
-          <div class="conn-row">
-            <div class="conn-main">
-              <strong>WHOOP</strong>
-              <span class="conn-sub" id="whoopSub">Sleep, recovery and workouts</span>
-            </div>
-            <div class="conn-actions">
-              <a class="btn small primary" id="whoopConnect" href="/api/connect/whoop/start" hidden>Connect</a>
-              <button class="btn small" id="whoopSync" type="button" hidden>Sync now</button>
-              <button class="link" id="whoopDisconnect" type="button" hidden>Disconnect</button>
-            </div>
-          </div>
-          <div class="conn-row">
-            <div class="conn-main">
-              <strong>Garmin</strong>
-              <span class="conn-sub" id="garminSub">Sleep, steps, HRV and workouts</span>
-            </div>
-            <div class="conn-actions">
-              <form class="key-form" id="garminForm" novalidate>
-                <input id="garminKey" type="password" placeholder="Personal API key" autocomplete="off" aria-label="Garmin personal API key" />
-                <button class="btn small primary" type="submit" id="garminConnect">Connect</button>
-              </form>
-              <button class="btn small" id="garminSync" type="button" hidden>Sync now</button>
-              <button class="link" id="garminDisconnect" type="button" hidden>Disconnect</button>
-            </div>
-          </div>
         </div>
-        <p class="conn-note" id="connectNote" role="status"></p>
+
+        <div id="settingsPanel" hidden>
+          <div class="ov-head">
+            <div>
+              <h1 class="ov-title">Settings</h1>
+              <p class="ov-date">Manage your connections.</p>
+            </div>
+          </div>
+
+          <h2 class="ov-section">Connections</h2>
+          <div class="conn-card">
+            <div class="conn-row">
+              <div class="conn-main">
+                <strong>WHOOP</strong>
+                <span class="conn-sub" id="whoopSub">Sleep, recovery and workouts</span>
+              </div>
+              <div class="conn-actions">
+                <a class="btn small primary" id="whoopConnect" href="/api/connect/whoop/start" hidden>Connect</a>
+                <button class="btn small" id="whoopSync" type="button" hidden>Sync now</button>
+                <button class="link" id="whoopDisconnect" type="button" hidden>Disconnect</button>
+              </div>
+            </div>
+            <div class="conn-row">
+              <div class="conn-main">
+                <strong>Garmin</strong>
+                <span class="conn-sub" id="garminSub">Sleep, steps, HRV and workouts</span>
+              </div>
+              <div class="conn-actions">
+                <form class="key-form" id="garminForm" novalidate>
+                  <input id="garminKey" type="password" placeholder="Personal API key" autocomplete="off" aria-label="Garmin personal API key" />
+                  <button class="btn small primary" type="submit" id="garminConnect">Connect</button>
+                </form>
+                <button class="btn small" id="garminSync" type="button" hidden>Sync now</button>
+                <button class="link" id="garminDisconnect" type="button" hidden>Disconnect</button>
+              </div>
+            </div>
+          </div>
+          <p class="conn-note" id="connectNote" role="status"></p>
+          <p class="set-note">Synced data fills the Overview tab. Disconnecting removes the key or token and the entries imported from that service.</p>
+        </div>
       </section>
 
       <div class="status">
