@@ -183,6 +183,46 @@ form .btn {
   color: var(--body);
 }
 
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft);
+}
+.tab {
+  flex: 1 1 0;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--body);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab.is-active {
+  background: var(--elevated);
+  color: var(--ink);
+}
+.tab:focus-visible,
+.status-pill:focus-visible,
+.icon-pill:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.set-note {
+  margin: 18px 2px 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--body);
+}
+
 /* Overview (Home tab) */
 .ov-head {
   display: flex;
@@ -249,7 +289,9 @@ form .btn {
   border-radius: 999px;
   background: var(--card);
   color: var(--body);
+  font: inherit;
   font-size: 0.8rem;
+  cursor: pointer;
   text-decoration: none;
   box-shadow: var(--shadow-soft);
 }
@@ -454,7 +496,7 @@ form .btn {
   color: var(--mute);
 }
 
-/* Log and wearables */
+/* Log and connections */
 .add {
   margin-top: 16px;
   padding: 16px;
