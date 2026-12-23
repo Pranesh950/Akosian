@@ -80,7 +80,7 @@
           <div class="snapshot-card">
             <span class="snap-icon" style="--c: #55a477" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8.5 5.5c1.7 0 3 1.5 3 3.2 0 1.5-1 2.3-1.6 3.3-.5.9-.5 2 0 2.8.4.7.3 1.9-.8 2.1-1.6.3-2.9-1-2.9-2.8 0-1.6.9-2.5 1.2-3.9.3-1.4-.2-2.3-.2-3.2 0-.9.5-1.5 1.3-1.5ZM15.5 9c1.8 0 3.1 1.6 3.1 3.4 0 1.5-1 2.4-1.6 3.4-.5.9-.5 2.1 0 2.9.4.8.3 2-.9 2.2-1.6.3-3-1-3-2.9 0-1.7.9-2.6 1.2-4.1.3-1.5-.1-2.4-.1-3.4 0-.9.5-1.5 1.3-1.5Z"/>
+                <path d="M8.5 5.5c1.7 0 3 1.5 3 3.2 0 1.5-1 2.3-1.6 3.3-.5.9-.5 2 0 2.8.4.7.3 1.9-.8 2.1-1.6.3-2.9-1-2.9-2.8 0-1.6.9-2.5 1.2-3.9.3-1.4-.2-2.3-.2-3.2 0-.9.5-1.5 1.3-1.5ZM15.5 9c1.8 0 3.1 1.6 3.1 3.4 0 1.5-1 2.4-1.6 3.4-.5.9-.5 2.1 0 2.9.4.8.3 2-.9 2.2-1.6.3-3-1-3-2.9 0-1.7.9-2.6 1.2-4.1.3-1.5-.1-2.4-.1-3.4 0-.9 1.3-1.5 1.3-1.5Z"/>
               </svg>
             </span>
             <span class="snap-label">Steps</span>
@@ -221,9 +221,38 @@
           <div class="ov-head">
             <div>
               <h1 class="ov-title">Settings</h1>
-              <p class="ov-date">Manage your connections.</p>
+              <p class="ov-date">Your profile and connections.</p>
             </div>
           </div>
+
+          <h2 class="ov-section">Profile</h2>
+          <form class="card profile-card" id="profileForm" novalidate>
+            <div class="profile-grid">
+              <div class="profile-field">
+                <label for="profAge">Age (years)</label>
+                <input id="profAge" name="age" type="number" inputmode="numeric" min="18" max="100" step="1" placeholder="e.g. 27" />
+              </div>
+              <div class="profile-field">
+                <label for="profSex">Biological sex</label>
+                <select id="profSex" name="biologicalSex">
+                  <option value="unspecified">Prefer not to say</option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                </select>
+              </div>
+              <div class="profile-field">
+                <label for="profHeight">Height (cm)</label>
+                <input id="profHeight" name="heightCm" type="number" inputmode="decimal" min="120" max="230" step="0.1" placeholder="e.g. 178" />
+              </div>
+              <div class="profile-field">
+                <label for="profWeight">Weight (kg)</label>
+                <input id="profWeight" name="weightKg" type="number" inputmode="decimal" min="30" max="300" step="0.1" placeholder="e.g. 72" />
+              </div>
+            </div>
+            <p class="profile-msg" id="profileNote" role="status"></p>
+            <button class="btn small primary" type="submit" id="profileSave">Save profile</button>
+            <p class="profile-help">Age is 18 to 100. Height and weight are optional. BMI is calculated when height and weight are set. Your profile is saved to your account.</p>
+          </form>
 
           <h2 class="ov-section">Connections</h2>
           <div class="conn-card">
