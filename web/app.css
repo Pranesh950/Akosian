@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --bg: #f1f3f6;
+  --bg: #f3f5fa;
   --card: #ffffff;
   --ink: #202126;
   --body: #666871;
@@ -9,20 +9,22 @@
   --edge: #cdd2db;
   --elevated: #f0f1f4;
   --ok: #55a477;
+  --ok-ink: #34805a;
   --warn: #d69a43;
+  --warn-ink: #a16a1e;
   --danger: #e56f63;
   --sleep: #6b83a5;
   --strain: #c96d63;
   --info: #5b7be1;
+  --accent: #3f6ae0;
+  --accent-dark: #2f55c4;
+  --accent-soft: #e9effd;
+  --accent-ring: rgba(63, 106, 224, 0.22);
+  --accent-line: rgba(63, 106, 224, 0.22);
   --shadow: 0 3px 12px rgba(32, 33, 38, 0.055);
   --shadow-soft: 0 2px 7px rgba(32, 33, 38, 0.035);
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
-  --side: #15181d;
-  --side-2: #20242c;
-  --side-ink: #e9ecf1;
-  --side-mute: #8d95a1;
-  --side-line: #2a2f38;
-  --grid-line: rgba(32, 33, 38, 0.04);
+  --grid-line: rgba(63, 106, 224, 0.055);
 }
 [hidden] {
   display: none !important;
@@ -56,7 +58,7 @@ body {
   font-size: 0.62rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--mute);
+  color: var(--accent);
 }
 
 /* Gate */
@@ -94,7 +96,7 @@ body {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--mute);
+  color: var(--accent);
 }
 h1 {
   margin: 0;
@@ -148,8 +150,8 @@ input[type="text"]:focus,
 input[type="password"]:focus,
 input[type="number"]:focus,
 select:focus {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 2px rgba(32, 33, 38, 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 input[aria-invalid="true"] {
   border-color: var(--danger);
@@ -178,16 +180,18 @@ input[aria-invalid="true"] {
   text-decoration: none;
 }
 .btn:hover {
-  border-color: var(--ink);
+  border-color: var(--accent);
+  color: var(--accent-dark);
 }
 .btn.primary {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
 }
 .btn.primary:hover {
-  background: #000;
-  border-color: #000;
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
 }
 .btn.wide {
   width: 100%;
@@ -211,7 +215,7 @@ input[aria-invalid="true"] {
   cursor: pointer;
 }
 .link:hover {
-  color: var(--ink);
+  color: var(--accent-dark);
 }
 form .btn {
   margin-top: 14px;
@@ -247,22 +251,22 @@ form .btn {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--side);
-  color: var(--side-ink);
-  border-right: 1px solid var(--side-line);
+  background: var(--card);
+  color: var(--ink);
+  border-right: 1px solid var(--edge);
 }
 .side-head {
   padding: 18px 18px 16px;
-  border-bottom: 1px solid var(--side-line);
+  border-bottom: 1px solid var(--line);
 }
 .side-head .brand {
   display: block;
-  color: var(--side-ink);
+  color: var(--ink);
 }
 .side-head .brand-sub {
   display: block;
   margin-top: 7px;
-  color: var(--side-mute);
+  color: var(--accent);
 }
 .nav {
   display: flex;
@@ -278,9 +282,9 @@ form .btn {
   padding: 10px 12px;
   border: 0;
   border-left: 2px solid transparent;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 4px 4px 0;
   background: transparent;
-  color: var(--side-mute);
+  color: var(--body);
   font-family: var(--mono);
   font-size: 0.76rem;
   font-weight: 500;
@@ -293,21 +297,23 @@ form .btn {
   content: attr(data-idx);
   font-size: 0.62rem;
   letter-spacing: 0.04em;
-  opacity: 0.55;
+  color: var(--accent);
+  opacity: 0.75;
 }
 .tab:hover {
-  color: var(--side-ink);
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--accent-dark);
+  background: var(--accent-soft);
 }
 .tab.is-active {
-  color: #fff;
-  background: var(--side-2);
-  border-left-color: var(--ok);
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  font-weight: 600;
 }
 .side-foot {
   margin-top: auto;
   padding: 14px 16px 16px;
-  border-top: 1px solid var(--side-line);
+  border-top: 1px solid var(--line);
 }
 .who {
   display: flex;
@@ -317,29 +323,29 @@ form .btn {
   min-width: 0;
   font-family: var(--mono);
   font-size: 0.7rem;
-  color: var(--side-mute);
+  color: var(--body);
 }
 .who-label {
   font-size: 0.6rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--side-mute);
+  color: var(--mute);
 }
 .who-name {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--side-ink);
+  color: var(--ink);
 }
 .side .link {
-  color: var(--side-mute);
+  color: var(--accent);
   font-family: var(--mono);
   font-size: 0.68rem;
   letter-spacing: 0.04em;
 }
 .side .link:hover {
-  color: var(--side-ink);
+  color: var(--accent-dark);
 }
 .main-col {
   min-width: 0;
@@ -384,7 +390,7 @@ main {
   font-size: 0.62rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--mute);
+  color: var(--accent);
 }
 .ov-title {
   font-family: inherit;
@@ -420,6 +426,10 @@ main {
   color: var(--ink);
   cursor: pointer;
 }
+.icon-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .icon-pill:disabled {
   opacity: 0.6;
 }
@@ -453,7 +463,14 @@ main {
   text-decoration: none;
 }
 .status-pill.is-warn {
-  border-color: rgba(214, 154, 67, 0.55);
+  border-color: rgba(214, 154, 67, 0.6);
+  background: #fdf7ee;
+  color: var(--warn-ink);
+}
+.status-pill.is-on {
+  border-color: rgba(85, 164, 119, 0.6);
+  background: #f0f8f3;
+  color: var(--ok-ink);
 }
 .status-dot {
   width: 7px;
@@ -519,13 +536,13 @@ main {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--body);
+  color: var(--accent-dark);
 }
 .ov-section::after {
   content: "";
   flex: 1 1 auto;
   height: 1px;
-  background: var(--edge);
+  background: var(--accent-line);
 }
 .ov-note {
   margin: 12px 0 0;
@@ -728,15 +745,15 @@ main {
 .chip {
   flex: 0 0 auto;
   padding: 4px 8px;
-  border: 1px solid var(--edge);
+  border: 1px solid rgba(63, 106, 224, 0.3);
   border-radius: 3px;
-  background: var(--elevated);
+  background: var(--accent-soft);
   font-family: var(--mono);
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--body);
+  color: var(--accent-dark);
 }
 .entry-body {
   flex: 1 1 auto;
@@ -780,26 +797,26 @@ main {
 .empty {
   margin: 0;
   padding: 18px 16px;
-  border: 1px dashed var(--edge);
+  border: 1px dashed rgba(63, 106, 224, 0.35);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.7);
   font-family: var(--mono);
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--mute);
+  color: var(--body);
 }
 .journal-empty {
   margin: 0;
   padding: 44px 20px;
-  border: 1px dashed var(--edge);
+  border: 1px dashed rgba(63, 106, 224, 0.35);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.7);
   font-family: var(--mono);
   font-size: 0.7rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--mute);
+  color: var(--body);
 }
 .status {
   display: flex;
@@ -854,7 +871,7 @@ main {
   font-family: var(--mono);
   font-size: 0.7rem;
   letter-spacing: 0.03em;
-  color: var(--body);
+  color: var(--ok-ink);
 }
 .profile-msg.is-error {
   color: var(--danger);
@@ -922,6 +939,9 @@ main {
   color: var(--danger);
   text-decoration: underline;
 }
+.conn-actions .btn:not(.primary) {
+  color: var(--accent-dark);
+}
 .key-form {
   display: flex;
   align-items: center;
@@ -944,7 +964,7 @@ main {
   font-family: var(--mono);
   font-size: 0.68rem;
   letter-spacing: 0.03em;
-  color: var(--body);
+  color: var(--ok-ink);
 }
 .conn-note.is-error {
   color: var(--danger);
@@ -961,7 +981,7 @@ main {
     flex-wrap: wrap;
     align-items: center;
     border-right: 0;
-    border-bottom: 1px solid var(--side-line);
+    border-bottom: 1px solid var(--line);
   }
   .side-head {
     padding: 12px 16px;
@@ -1008,7 +1028,7 @@ main {
   }
   .tab.is-active {
     border-left-color: transparent;
-    border-bottom-color: var(--ok);
+    border-bottom-color: var(--accent);
   }
   main {
     padding: 20px 16px 40px;
