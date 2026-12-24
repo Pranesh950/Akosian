@@ -46,6 +46,13 @@
   var tabSettings = document.getElementById("tabSettings");
   var overviewPanel = document.getElementById("overviewPanel");
   var journalPanel = document.getElementById("journalPanel");
+  var journalForm = document.getElementById("journalForm");
+  var journalText = document.getElementById("journalText");
+  var journalSubmit = document.getElementById("journalSubmit");
+  var journalErr = document.getElementById("journalErr");
+  var journalList = document.getElementById("journalList");
+  var journalEmpty = document.getElementById("journalEmpty");
+  var journalCount = document.getElementById("journalCount");
   var settingsPanel = document.getElementById("settingsPanel");
   var profileForm = document.getElementById("profileForm");
   var profAge = document.getElementById("profAge");
@@ -143,6 +150,7 @@
     who.hidden = false;
     whoName.textContent = user.email || user.name || "Signed in";
     loadEntries();
+    loadJournal();
     loadConnections();
     loadOverview();
     loadProfile();
@@ -467,6 +475,112 @@
     }
   }
 
+  // ---- Journal checklist ----
+
+  function setJournalError(text) {
+    journalErr.textContent = text || "";
+  }
+
+  function journalRequest(method, suffix, payload) {
+    return fetch("/api/entries?journal=1" + (suffix || ""), {
+      method: method,
+      headers: payload ? { "Content-Type": "application/json" } : undefined,
+      body: payload ? JSON.stringify(payload) : undefined
+    }).then(function (r) {
+      if (r.status === 401) {
+        showGate();
+        return { ok: false, auth: true };
+      }
+      return r.json().then(function (body) {
+        return { ok: r.ok, body: body };
+      });
+    });
+  }
+
+  function renderJournal(items) {
+    journalList.textContent = "";
+    journalCount.textContent = String(items.length);
+    journalEmpty.hidden = items.length > 0;
+    items.forEach(function (item) {
+      var li = document.createElement("li");
+      li.className = "check-item" + (item.done ? " is-done" : "");
+
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.className = "check-box";
+      box.checked = Boolean(item.done);
+      box.setAttribute("aria-label", "Done: " + item.text);
+      box.addEventListener("change", function () {
+        var want = box.checked;
+        box.disabled = true;
+        journalRequest("PATCH", "&id=" + encodeURIComponent(item.id), { done: want })
+          .then(function (res) {
+            if (res.auth) return;
+            box.disabled = false;
+            if (!res.ok) {
+              box.checked = !want;
+              setJournalError("Could not update that task. Try again.");
+              return;
+            }
+            setJournalError("");
+            li.classList.toggle("is-done", want);
+          })
+          .catch(function () {
+            box.disabled = false;
+            box.checked = !want;
+            setJournalError("Could not update that task. Try again.");
+          });
+      });
+
+      var text = document.createElement("span");
+      text.className = "check-text";
+      text.textContent = item.text;
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del";
+      del.textContent = "Remove";
+      del.addEventListener("click", function () {
+        del.disabled = true;
+        journalRequest("DELETE", "&id=" + encodeURIComponent(item.id))
+          .then(function (res) {
+            if (res.auth) return;
+            if (!res.ok) {
+              del.disabled = false;
+              setJournalError("Could not remove that task. Try again.");
+              return;
+            }
+            setJournalError("");
+            loadJournal();
+          })
+          .catch(function () {
+            del.disabled = false;
+            setJournalError("Could not remove that task. Try again.");
+          });
+      });
+
+      li.appendChild(box);
+      li.appendChild(text);
+      li.appendChild(del);
+      journalList.appendChild(li);
+    });
+  }
+
+  function loadJournal() {
+    return journalRequest("GET")
+      .then(function (res) {
+        if (res.auth) return;
+        if (!res.ok) {
+          setJournalError("Could not load your checklist. Try again.");
+          return;
+        }
+        renderJournal((res.body && res.body.items) || []);
+      })
+      .catch(function () {
+        setJournalError("Could not load your checklist. Try again.");
+      });
+  }
+
   // ---- Entries ----
 
   function renderEntries(list) {
@@ -639,6 +753,33 @@
       .catch(function () {
         entrySubmit.disabled = false;
         entryErr.textContent = "Could not save that entry. Try again.";
+      });
+  });
+
+  journalForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    setJournalError("");
+    var text = journalText.value.trim();
+    if (!text) {
+      setJournalError("Type a task first.");
+      journalText.focus();
+      return;
+    }
+    journalSubmit.disabled = true;
+    journalRequest("POST", "", { text: text })
+      .then(function (res) {
+        journalSubmit.disabled = false;
+        if (res.auth) return;
+        if (!res.ok) {
+          setJournalError("Could not add that task. Try again.");
+          return;
+        }
+        journalText.value = "";
+        return loadJournal();
+      })
+      .catch(function () {
+        journalSubmit.disabled = false;
+        setJournalError("Could not add that task. Try again.");
       });
   });
 
