@@ -53,6 +53,35 @@ var weekday = d.toLocaleDateString("en-US", { weekday: "short" });
 return weekday + ", " + month + " " + d.getDate();
 }
 
+function parseResponse(r) {
+return r.json().then(function (body) {
+return { ok: r.ok, body: body };
+});
+}
+
+function postJson(url, data, method) {
+return fetch(url, {
+method: method || "POST",
+headers: { "Content-Type": "application/json" },
+body: data ? JSON.stringify(data) : undefined
+});
+}
+
+function formatTime(iso) {
+var d = new Date(iso);
+if (Number.isNaN(d.getTime())) return "";
+try {
+return d.toLocaleString(undefined, {
+month: "short",
+day: "numeric",
+hour: "numeric",
+minute: "2-digit"
+});
+} catch (e) {
+return d.toISOString().slice(0, 16).replace("T", " ");
+}
+}
+
 function setCodeError(text) {
 codeErr.textContent = text || "";
 if (text) codeInput.setAttribute("aria-invalid", "true");
