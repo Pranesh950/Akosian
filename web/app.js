@@ -42,8 +42,10 @@
   var ovDist = document.getElementById("ovDist");
   var ovNote = document.getElementById("ovNote");
   var tabOverview = document.getElementById("tabOverview");
+  var tabJournal = document.getElementById("tabJournal");
   var tabSettings = document.getElementById("tabSettings");
   var overviewPanel = document.getElementById("overviewPanel");
+  var journalPanel = document.getElementById("journalPanel");
   var settingsPanel = document.getElementById("settingsPanel");
   var profileForm = document.getElementById("profileForm");
   var profAge = document.getElementById("profAge");
@@ -151,14 +153,18 @@
     connectNote.classList.toggle("is-error", Boolean(isError));
   }
 
+  function setTabState(tab, on) {
+    tab.classList.toggle("is-active", on);
+    tab.setAttribute("aria-pressed", String(on));
+  }
+
   function showTab(name) {
-    var isSettings = name === "settings";
-    overviewPanel.hidden = isSettings;
-    settingsPanel.hidden = !isSettings;
-    tabOverview.classList.toggle("is-active", !isSettings);
-    tabSettings.classList.toggle("is-active", isSettings);
-    tabOverview.setAttribute("aria-pressed", String(!isSettings));
-    tabSettings.setAttribute("aria-pressed", String(isSettings));
+    overviewPanel.hidden = name !== "overview";
+    journalPanel.hidden = name !== "journal";
+    settingsPanel.hidden = name !== "settings";
+    setTabState(tabOverview, name === "overview");
+    setTabState(tabJournal, name === "journal");
+    setTabState(tabSettings, name === "settings");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -652,6 +658,10 @@
 
   tabOverview.addEventListener("click", function () {
     showTab("overview");
+  });
+
+  tabJournal.addEventListener("click", function () {
+    showTab("journal");
   });
 
   tabSettings.addEventListener("click", function () {
