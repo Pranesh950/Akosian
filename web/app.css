@@ -998,6 +998,7 @@ main {
     overflow-x: auto;
   }
   .tab {
+    width: auto;
     flex: 1 0 auto;
     justify-content: center;
     border-left: 0;
