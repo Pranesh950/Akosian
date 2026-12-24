@@ -62,6 +62,18 @@ function localDay(d) {
 return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
 }
 
+function formatFriendlyDate(d) {
+var today = new Date();
+var same =
+d.getFullYear() === today.getFullYear() &&
+d.getMonth() === today.getMonth() &&
+d.getDate() === today.getDate();
+var month = d.toLocaleDateString("en-US", { month: "long" });
+if (same) return "Today, " + month + " " + d.getDate();
+var weekday = d.toLocaleDateString("en-US", { weekday: "short" });
+return weekday + ", " + month + " " + d.getDate();
+}
+
 function formatShortDate(day) {
 var parts = String(day).split("-");
 var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
