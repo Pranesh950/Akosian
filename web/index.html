@@ -233,21 +233,96 @@
               <div>
                 <p class="crumb">Akosian / Journal</p>
                 <h1 class="ov-title">Journal</h1>
-                <p class="ov-date">A simple checklist.</p>
+                <p class="ov-date" id="journalMonth">Today</p>
+              </div>
+              <div class="ov-actions">
+                <button class="btn small" id="journalEditHabits" type="button" aria-expanded="false" aria-controls="journalEditor">Edit habits</button>
               </div>
             </div>
 
-            <form class="card add" id="journalForm" novalidate>
-              <div class="add-row">
-                <input id="journalText" name="text" type="text" placeholder="Add a task…" maxlength="200" autocomplete="off" aria-label="New task" />
-                <button class="btn primary" type="submit" id="journalSubmit">Add</button>
-              </div>
-              <p class="err" id="journalErr" role="alert"></p>
-            </form>
+            <p class="err j-err" id="journalErr" role="alert"></p>
 
-            <div class="list-head"><span>Checklist</span><span id="journalCount">0</span></div>
-            <ul class="checklist" id="journalList"></ul>
-            <p class="journal-empty" id="journalEmpty">No tasks yet. Add one above.</p>
+            <section class="j-editor" id="journalEditor" hidden aria-label="Edit habits">
+              <div class="j-editor-head">
+                <span class="j-panel-title">Habit library</span>
+                <button class="link" id="journalEditorClose" type="button">Close</button>
+              </div>
+              <input id="habitSearch" type="search" placeholder="Search habits…" autocomplete="off" aria-label="Search habits" />
+              <div class="j-lib" id="habitLibrary"></div>
+              <form class="j-custom" id="habitForm" novalidate>
+                <p class="j-panel-title">Create a habit</p>
+                <div class="j-custom-grid">
+                  <div class="j-field">
+                    <label for="habitEmoji">Icon</label>
+                    <select id="habitEmoji"></select>
+                  </div>
+                  <div class="j-field j-field-wide">
+                    <label for="habitLabel">Name</label>
+                    <input id="habitLabel" type="text" maxlength="40" placeholder="e.g. Evening walk" autocomplete="off" />
+                  </div>
+                  <div class="j-field">
+                    <label for="habitType">Type</label>
+                    <select id="habitType">
+                      <option value="binary">Yes / No</option>
+                      <option value="counter">Counter</option>
+                      <option value="measure">Amount</option>
+                    </select>
+                  </div>
+                  <div class="j-field" id="habitTargetWrap" hidden>
+                    <label for="habitTarget">Daily target</label>
+                    <input id="habitTarget" type="number" inputmode="numeric" min="1" max="99" step="1" value="4" />
+                  </div>
+                  <div class="j-field" id="habitUnitWrap" hidden>
+                    <label for="habitUnit">Unit</label>
+                    <input id="habitUnit" type="text" maxlength="8" placeholder="min" autocomplete="off" />
+                  </div>
+                  <div class="j-field">
+                    <label for="habitCategory">Part of day</label>
+                    <select id="habitCategory">
+                      <option value="daytime">Daytime</option>
+                      <option value="nighttime">Nighttime</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn small primary" type="submit" id="habitCreate">Create habit</button>
+                <p class="err" id="habitErr" role="alert"></p>
+              </form>
+            </section>
+
+            <div class="j-top">
+              <section class="j-panel" aria-label="Week">
+                <div class="j-panel-head">
+                  <span class="j-panel-title">Week</span>
+                  <span id="journalTodayStatus">—</span>
+                </div>
+                <div class="j-week" id="journalWeek" role="group" aria-label="Pick a day"></div>
+              </section>
+              <section class="j-panel" aria-label="Consistency">
+                <div class="j-panel-head">
+                  <span class="j-panel-title">Consistency · 7 days</span>
+                  <b id="journalConsistencyPct">0%</b>
+                </div>
+                <div class="j-bars" id="journalBars" aria-hidden="true"></div>
+                <p class="j-note" id="journalConsistencyNote">Average habit completion over the last 7 days.</p>
+              </section>
+            </div>
+
+            <div class="j-day-head">
+              <h2 class="ov-section" id="journalDayTitle">Today's entries</h2>
+              <span class="j-auto-hint" id="journalAutoHint" hidden>Auto-filled from your log and health data</span>
+            </div>
+
+            <p class="journal-empty" id="journalNoHabits" hidden>No habits yet. Open Edit habits and add a few from the library.</p>
+
+            <div class="j-group" id="journalDayWrap">
+              <p class="j-group-label">Daytime</p>
+              <div class="j-card" id="journalDayCard"></div>
+            </div>
+
+            <div class="j-group" id="journalNightWrap" hidden>
+              <p class="j-group-label">Nighttime <span class="j-range" id="journalNightRange"></span></p>
+              <div class="j-card" id="journalNightCard"></div>
+            </div>
           </div>
 
           <div id="settingsPanel" hidden>
