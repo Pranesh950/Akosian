@@ -68,6 +68,43 @@ create table if not exists journal_items (
   updated_at timestamptz not null default now()
 );
 
+-- Journal habit tracker: one log row per user and day, active habit ids, and custom habits.
+create table if not exists journal_days (
+  user_id uuid not null references users(id) on delete cascade,
+  day date not null,
+  completed jsonb not null default '{}'::jsonb,
+  counters jsonb not null default '{}'::jsonb,
+  hydration numeric not null default 0,
+  mood integer,
+  note text not null default '',
+  autofill jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+
+create table if not exists journal_habits (
+  user_id uuid not null references users(id) on delete cascade,
+  habit_id text not null,
+  sort integer not null default 0,
+  created_at timestamptz not null default now(),
+  primary key (user_id, habit_id)
+);
+
+create table if not exists journal_custom_habits (
+  user_id uuid not null references users(id) on delete cascade,
+  habit_id text not null,
+  label text not null,
+  emoji text not null default '⭐',
+  category text not null default 'daytime',
+  type text not null default 'binary',
+  target integer,
+  unit text,
+  decimals integer,
+  step numeric,
+  created_at timestamptz not null default now(),
+  primary key (user_id, habit_id)
+);
+
 create index if not exists sessions_user_id_idx on sessions (user_id);
 create index if not exists sessions_expires_at_idx on sessions (expires_at);
 create index if not exists entries_user_logged_idx on entries (user_id, logged_at desc);
