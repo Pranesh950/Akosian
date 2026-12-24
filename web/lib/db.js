@@ -97,11 +97,20 @@ export async function ensureSchema() {
         weight_kg numeric,
         updated_at timestamptz not null default now()
       )`;
+      await sql`create table if not exists journal_items (
+        id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references users(id) on delete cascade,
+        text text not null,
+        done boolean not null default false,
+        created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now()
+      )`;
       await sql`create index if not exists sessions_user_id_idx on sessions (user_id)`;
       await sql`create index if not exists sessions_expires_at_idx on sessions (expires_at)`;
       await sql`create index if not exists entries_user_logged_idx on entries (user_id, logged_at desc)`;
       await sql`create unique index if not exists entries_user_source_idx
         on entries (user_id, source, source_id) where source_id is not null`;
+      await sql`create index if not exists journal_items_user_idx on journal_items (user_id, created_at)`;
     })().catch(function (err) {
       schemaReady = null;
       throw err;
