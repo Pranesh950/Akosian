@@ -233,10 +233,21 @@
               <div>
                 <p class="crumb">Akosian / Journal</p>
                 <h1 class="ov-title">Journal</h1>
-                <p class="ov-date">Your notes and check-ins.</p>
+                <p class="ov-date">A simple checklist.</p>
               </div>
             </div>
-            <p class="journal-empty" id="journalEmpty">Journal is empty. Nothing is saved here yet.</p>
+
+            <form class="card add" id="journalForm" novalidate>
+              <div class="add-row">
+                <input id="journalText" name="text" type="text" placeholder="Add a task…" maxlength="200" autocomplete="off" aria-label="New task" />
+                <button class="btn primary" type="submit" id="journalSubmit">Add</button>
+              </div>
+              <p class="err" id="journalErr" role="alert"></p>
+            </form>
+
+            <div class="list-head"><span>Checklist</span><span id="journalCount">0</span></div>
+            <ul class="checklist" id="journalList"></ul>
+            <p class="journal-empty" id="journalEmpty">No tasks yet. Add one above.</p>
           </div>
 
           <div id="settingsPanel" hidden>
