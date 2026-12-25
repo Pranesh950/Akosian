@@ -302,7 +302,8 @@ export function applyAutofill(log, derived, snapshot) {
     const fresh = dCount[id];
     const prev = prevSnap[id];
     const current = cnt[id] || 0;
-    const stillAuto = current === 0 || current === prev;
+    // A blank counter is auto-filled. A counter the user set to zero stays zero.
+    const stillAuto = current === 0 ? prev === undefined : current === prev;
     if (stillAuto) {
       if (fresh != null && fresh > 0) {
         if (current !== fresh) {
