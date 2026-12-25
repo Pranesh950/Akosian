@@ -7,16 +7,18 @@ if (journalHost.showGate) journalHost.showGate();
 
 var journalMonth = document.getElementById("journalMonth");
 var journalErr = document.getElementById("journalErr");
+var journalForm = document.getElementById("journalForm");
+var journalInput = document.getElementById("journalInput");
+var journalAdd = document.getElementById("journalAdd");
+var journalAddErr = document.getElementById("journalAddErr");
+var journalMarkAll = document.getElementById("journalMarkAll");
 var journalTodayStatus = document.getElementById("journalTodayStatus");
 var journalWeek = document.getElementById("journalWeek");
 var journalConsistencyPct = document.getElementById("journalConsistencyPct");
 var journalBars = document.getElementById("journalBars");
 var journalConsistencyNote = document.getElementById("journalConsistencyNote");
 var journalDayTitle = document.getElementById("journalDayTitle");
-var journalDayCard = document.getElementById("journalDayCard");
-var journalNightWrap = document.getElementById("journalNightWrap");
-var journalNightCard = document.getElementById("journalNightCard");
-var journalNightRange = document.getElementById("journalNightRange");
+var journalList = document.getElementById("journalList");
 var journalNoHabits = document.getElementById("journalNoHabits");
 var journalAutoHint = document.getElementById("journalAutoHint");
 
@@ -35,7 +37,7 @@ if (Number.isNaN(d.getTime())) return String(day);
 return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-// ---- Journal habit checklist ----
+// ---- Journal checklist ----
 
 var journal = {
 date: null,
@@ -45,10 +47,8 @@ auto: {},
 habits: [],
 week: [],
 loaded: false,
-busy: false,
-editorOpen: false
+busy: false
 };
-var editorRender = null;
 
 function parseDayKey(key) {
 var p = String(key || "").split("-");
@@ -67,6 +67,10 @@ return -new Date().getTimezoneOffset();
 
 function setJournalError(text) {
 journalErr.textContent = text || "";
+}
+
+function setAddError(text) {
+journalAddErr.textContent = text || "";
 }
 
 function journalRequest(method, suffix, payload) {
@@ -154,12 +158,12 @@ total += log.completed && log.completed[h.id] === true ? 1 : 0;
 return total / journal.habits.length;
 }
 
-function toggleHabit(h, next) {
-// Everything is a simple checkbox. Counter and amount habits store their
-// target value when checked and zero when unchecked.
-if (h.type === "binary") patchJournal({ habitId: h.id, completed: next });
-else if (h.type === "counter") patchJournal({ habitId: h.id, counter: next ? h.target || 1 : 0 });
-else patchJournal({ habitId: h.id, counter: next ? 1 : 0 });
+// Every item is a plain checkbox. Counter and amount items store their target
+// value when checked and zero when unchecked.
+function donePatch(h, next) {
+if (h.type === "counter") return { habitId: h.id, counter: next ? h.target || 1 : 0 };
+if (h.type === "measure") return { habitId: h.id, counter: next ? 1 : 0 };
+return { habitId: h.id, completed: next };
 }
 
 function patchJournal(payload) {
@@ -182,6 +186,108 @@ return;
 journal.log = res.body.log;
 journal.auto = res.body.auto || {};
 renderJournal();
+})
+.catch(function () {
+journal.busy = false;
+setJournalError("Could not save that. Try again.");
+renderJournal();
+});
+}
+
+function addItem(label) {
+if (journal.busy) return;
+journal.busy = true;
+journalAdd.disabled = true;
+setAddError("");
+setJournalError("");
+journalRequest("POST", "&habits=1", {
+action: "create",
+label: label,
+category: "daytime",
+type: "binary"
+})
+.then(function (res) {
+journal.busy = false;
+journalAdd.disabled = false;
+if (res.auth) return;
+if (!res.ok) {
+setAddError(
+res.body && res.body.error === "too_many_custom"
+? "You can have up to 25 of your own items."
+: "Could not add that item. Try again."
+);
+return;
+}
+journalInput.value = "";
+return selectJournalDay(journal.date);
+})
+.catch(function () {
+journal.busy = false;
+journalAdd.disabled = false;
+setAddError("Could not add that item. Try again.");
+});
+}
+
+function removeItem(h) {
+if (journal.busy) return;
+journal.busy = true;
+setJournalError("");
+var suffix = "&habits=1&id=" + encodeURIComponent(h.id) + (h.custom ? "&delete=1" : "");
+journalRequest("DELETE", suffix)
+.then(function (res) {
+journal.busy = false;
+if (res.auth) return;
+if (!res.ok) {
+setJournalError("Could not remove that item. Try again.");
+renderJournal();
+return;
+}
+return selectJournalDay(journal.date);
+})
+.catch(function () {
+journal.busy = false;
+setJournalError("Could not remove that item. Try again.");
+renderJournal();
+});
+}
+
+function markAllDone() {
+if (journal.busy) return;
+var pending = journal.habits.filter(function (h) {
+return !habitDone(h);
+});
+if (!pending.length) return;
+journal.busy = true;
+setJournalError("");
+renderJournal();
+var failed = false;
+var chain = Promise.resolve();
+pending.forEach(function (h) {
+chain = chain.then(function () {
+if (failed) return;
+return journalRequest(
+"PATCH",
+"&date=" + encodeURIComponent(journal.date) + "&tz=" + journalTz(),
+donePatch(h, true)
+).then(function (res) {
+if (res.auth) {
+failed = true;
+return;
+}
+if (!res.ok) {
+failed = true;
+setJournalError("Could not save that. Try again.");
+return;
+}
+journal.log = res.body.log;
+journal.auto = res.body.auto || {};
+});
+});
+});
+chain
+.then(function () {
+journal.busy = false;
+return selectJournalDay(journal.date);
 })
 .catch(function () {
 journal.busy = false;
@@ -225,7 +331,7 @@ journal.habits.forEach(function (h) {
 if (habitDone(h)) done += 1;
 });
 if (!journal.habits.length) {
-journalTodayStatus.textContent = "No habits";
+journalTodayStatus.textContent = "No items";
 } else {
 journalTodayStatus.textContent =
 done + " of " + journal.habits.length +
@@ -235,6 +341,7 @@ var anyAuto = journal.habits.some(function (h) {
 return habitDone(h) && journal.auto[h.id];
 });
 journalAutoHint.hidden = !anyAuto;
+journalMarkAll.disabled = journal.busy || !journal.habits.length || done === journal.habits.length;
 }
 
 function renderJournalWeek() {
@@ -312,28 +419,18 @@ return a + b;
 : 0;
 journalConsistencyPct.textContent = Math.round(avg * 100) + "%";
 journalConsistencyNote.textContent = journal.habits.length
-? "Average habit completion over the last 7 days."
-: "Add habits to start your consistency.";
+? "Average completion over the last 7 days."
+: "Add items to start your consistency.";
 }
 
 function renderHabitRow(h) {
 var done = habitDone(h);
-var row = document.createElement("label");
+var row = document.createElement("div");
 row.className = "j-row" + (done ? " is-done" : "");
 row.setAttribute("data-habit", h.id);
 
-var emoji = document.createElement("span");
-emoji.className = "j-emoji";
-emoji.textContent = h.emoji || "•";
-emoji.setAttribute("aria-hidden", "true");
-
-var label = document.createElement("span");
-label.className = "j-label";
-label.textContent = h.label;
-
-row.appendChild(emoji);
-row.appendChild(label);
-if (done && journal.auto[h.id]) row.appendChild(autoBadge());
+var hit = document.createElement("label");
+hit.className = "j-hit";
 
 var check = document.createElement("input");
 check.type = "checkbox";
@@ -343,36 +440,38 @@ check.disabled = journal.busy;
 check.setAttribute("aria-label", h.label);
 check.addEventListener("change", function () {
 if (journal.busy) return;
-toggleHabit(h, check.checked);
+patchJournal(donePatch(h, check.checked));
 });
-row.appendChild(check);
+
+var label = document.createElement("span");
+label.className = "j-label";
+label.textContent = h.label;
+
+hit.appendChild(check);
+hit.appendChild(label);
+row.appendChild(hit);
+if (done && journal.auto[h.id]) row.appendChild(autoBadge());
+
+var remove = document.createElement("button");
+remove.type = "button";
+remove.className = "j-remove";
+remove.textContent = "×";
+remove.disabled = journal.busy;
+remove.title = "Remove";
+remove.setAttribute("aria-label", "Remove " + h.label);
+remove.addEventListener("click", function () {
+removeItem(h);
+});
+row.appendChild(remove);
 return row;
 }
 
 function renderJournalHabits() {
-journalDayCard.textContent = "";
-journalNightCard.textContent = "";
+journalList.textContent = "";
 journalNoHabits.hidden = journal.habits.length > 0;
-
-var day = journal.habits.filter(function (h) {
-return h.category !== "nighttime";
+journal.habits.forEach(function (h) {
+journalList.appendChild(renderHabitRow(h));
 });
-var night = journal.habits.filter(function (h) {
-return h.category === "nighttime";
-});
-
-day.forEach(function (h) {
-journalDayCard.appendChild(renderHabitRow(h));
-});
-
-journalNightWrap.hidden = night.length === 0;
-if (night.length) {
-night.forEach(function (h) {
-journalNightCard.appendChild(renderHabitRow(h));
-});
-journalNightRange.textContent =
-formatShortDate(journal.date) + " – " + formatShortDate(shiftDay(journal.date, 1));
-}
 }
 
 function renderJournal() {
@@ -381,15 +480,25 @@ renderJournalHeader();
 renderJournalWeek();
 renderJournalConsistency();
 renderJournalHabits();
-if (editorRender) editorRender();
 }
+
+journalForm.addEventListener("submit", function (event) {
+event.preventDefault();
+setAddError("");
+var label = journalInput.value.trim();
+if (!label) {
+setAddError("Type an item name.");
+journalInput.focus();
+return;
+}
+addItem(label);
+});
+
+journalMarkAll.addEventListener("click", markAllDone);
 
 window.AkosianJournal = {
 configure: function (options) {
 journalHost = options || {};
-},
-setEditor: function (fn) {
-editorRender = fn;
 },
 load: loadJournal,
 selectDay: function (dayKey) {
