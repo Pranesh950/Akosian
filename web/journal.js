@@ -5,11 +5,7 @@ function hostShowGate() {
 if (journalHost.showGate) journalHost.showGate();
 }
 
-var journalPanel = document.getElementById("journalPanel");
 var journalMonth = document.getElementById("journalMonth");
-var journalEditHabits = document.getElementById("journalEditHabits");
-var journalEditor = document.getElementById("journalEditor");
-var journalEditorClose = document.getElementById("journalEditorClose");
 var journalErr = document.getElementById("journalErr");
 var journalTodayStatus = document.getElementById("journalTodayStatus");
 var journalWeek = document.getElementById("journalWeek");
@@ -23,19 +19,6 @@ var journalNightCard = document.getElementById("journalNightCard");
 var journalNightRange = document.getElementById("journalNightRange");
 var journalNoHabits = document.getElementById("journalNoHabits");
 var journalAutoHint = document.getElementById("journalAutoHint");
-var habitSearch = document.getElementById("habitSearch");
-var habitLibrary = document.getElementById("habitLibrary");
-var habitForm = document.getElementById("habitForm");
-var habitEmoji = document.getElementById("habitEmoji");
-var habitLabel = document.getElementById("habitLabel");
-var habitType = document.getElementById("habitType");
-var habitTargetWrap = document.getElementById("habitTargetWrap");
-var habitTarget = document.getElementById("habitTarget");
-var habitUnitWrap = document.getElementById("habitUnitWrap");
-var habitUnit = document.getElementById("habitUnit");
-var habitCategory = document.getElementById("habitCategory");
-var habitCreate = document.getElementById("habitCreate");
-var habitErr = document.getElementById("habitErr");
 
 function pad2(n) {
 return n < 10 ? "0" + n : String(n);
@@ -52,10 +35,8 @@ if (Number.isNaN(d.getTime())) return String(day);
 return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-// ---- Journal (modelled on the Akosian phone app Journal tab) ----
+// ---- Journal habit checklist ----
 
-var MOOD_EMOJI = ["😞", "🙁", "😐", "🙂", "😊"];
-var HABIT_TYPE_LABEL = { binary: "Yes / No", counter: "Counter", measure: "Amount" };
 var journal = {
 date: null,
 weekStart: null,
@@ -63,20 +44,11 @@ log: null,
 auto: {},
 habits: [],
 week: [],
-library: [],
-emojis: [],
 loaded: false,
 busy: false,
-measureEditId: null,
-editorOpen: false,
-search: ""
+editorOpen: false
 };
 var editorRender = null;
-
-function roundJournal(value, dp) {
-var f = Math.pow(10, dp);
-return Math.round(value * f) / f;
-}
 
 function parseDayKey(key) {
 var p = String(key || "").split("-");
@@ -118,11 +90,8 @@ journal.log = data.log;
 journal.auto = data.auto || {};
 journal.habits = data.habits || [];
 journal.week = data.week || [];
-journal.library = data.library || [];
-journal.emojis = data.emojis || [];
 journal.date = data.date;
 journal.loaded = true;
-journal.measureEditId = null;
 renderJournal();
 }
 
@@ -157,6 +126,18 @@ function loadJournal() {
 return selectJournalDay(localDay(new Date()));
 }
 
+function habitDone(h) {
+if (!journal.log) return false;
+if (h.type === "counter") {
+var v = (journal.log.counters && journal.log.counters[h.id]) || 0;
+return v >= (h.target || 1);
+}
+if (h.type === "measure") {
+return ((journal.log.counters && journal.log.counters[h.id]) || 0) > 0;
+}
+return Boolean(journal.log.completed && journal.log.completed[h.id] === true);
+}
+
 function habitScoreLocal(log) {
 if (!log || !journal.habits.length) return 0;
 var total = 0;
@@ -173,25 +154,12 @@ total += log.completed && log.completed[h.id] === true ? 1 : 0;
 return total / journal.habits.length;
 }
 
-function habitValue(h) {
-if (!journal.log) return 0;
-if (h.type === "binary") {
-if (!journal.log.completed) return undefined;
-return journal.log.completed[h.id];
-}
-return (journal.log.counters && journal.log.counters[h.id]) || 0;
-}
-
-function habitIsDone(h) {
-if (h.type === "counter") return habitValue(h) >= (h.target || 1);
-if (h.type === "measure") return habitValue(h) > 0;
-return habitValue(h) === true;
-}
-
-function habitMetaText(h) {
-if (h.type === "counter") return HABIT_TYPE_LABEL.counter + " · target " + (h.target || 1);
-if (h.type === "measure") return HABIT_TYPE_LABEL.measure + (h.unit ? " · " + h.unit : "");
-return HABIT_TYPE_LABEL.binary;
+function toggleHabit(h, next) {
+// Everything is a simple checkbox. Counter and amount habits store their
+// target value when checked and zero when unchecked.
+if (h.type === "binary") patchJournal({ habitId: h.id, completed: next });
+else if (h.type === "counter") patchJournal({ habitId: h.id, counter: next ? h.target || 1 : 0 });
+else patchJournal({ habitId: h.id, counter: next ? 1 : 0 });
 }
 
 function patchJournal(payload) {
@@ -213,7 +181,6 @@ return;
 }
 journal.log = res.body.log;
 journal.auto = res.body.auto || {};
-journal.measureEditId = null;
 renderJournal();
 })
 .catch(function () {
@@ -232,13 +199,6 @@ if (w.date === day) hit = w;
 return hit ? Number(hit.score) || 0 : 0;
 }
 
-function formatHydration(value) {
-var v = Number(value) || 0;
-if (v <= 0) return "—";
-var text = roundJournal(v, 1);
-return text + (text === 1 ? " cup" : " cups");
-}
-
 function autoBadge() {
 var span = document.createElement("span");
 span.className = "j-auto";
@@ -254,7 +214,7 @@ journalMonth.textContent =
 "Week of " + formatShortDate(journal.weekStart) + " – " +
 formatShortDate(shiftDay(journal.weekStart, 6));
 journalDayTitle.textContent = selectedIsToday
-? "Today's entries"
+? "Today's checklist"
 : parseDayKey(journal.date).toLocaleDateString("en-US", {
 weekday: "long",
 month: "short",
@@ -262,7 +222,7 @@ day: "numeric"
 });
 var done = 0;
 journal.habits.forEach(function (h) {
-if (habitIsDone(h)) done += 1;
+if (habitDone(h)) done += 1;
 });
 if (!journal.habits.length) {
 journalTodayStatus.textContent = "No habits";
@@ -272,9 +232,7 @@ done + " of " + journal.habits.length +
 (selectedIsToday ? " today" : " on " + formatShortDate(journal.date));
 }
 var anyAuto = journal.habits.some(function (h) {
-if (!journal.auto[h.id]) return false;
-if (h.type === "binary") return habitValue(h) === true;
-return habitValue(h) > 0;
+return habitDone(h) && journal.auto[h.id];
 });
 journalAutoHint.hidden = !anyAuto;
 }
@@ -359,8 +317,9 @@ journalConsistencyNote.textContent = journal.habits.length
 }
 
 function renderHabitRow(h) {
-var row = document.createElement("div");
-row.className = "j-row" + (habitIsDone(h) ? " is-done" : "");
+var done = habitDone(h);
+var row = document.createElement("label");
+row.className = "j-row" + (done ? " is-done" : "");
 row.setAttribute("data-habit", h.id);
 
 var emoji = document.createElement("span");
@@ -374,262 +333,19 @@ label.textContent = h.label;
 
 row.appendChild(emoji);
 row.appendChild(label);
+if (done && journal.auto[h.id]) row.appendChild(autoBadge());
 
-if (h.type === "binary") {
-var state = habitValue(h);
-if (state === true && journal.auto[h.id]) row.appendChild(autoBadge());
-var ctrl = document.createElement("div");
-ctrl.className = "j-ctrl";
-
-var no = document.createElement("button");
-no.type = "button";
-no.className = "j-tri" + (state === false ? " is-no" : "");
-no.textContent = "✕";
-no.setAttribute("aria-label", "Not done: " + h.label);
-no.setAttribute("aria-pressed", String(state === false));
-no.addEventListener("click", function () {
-patchJournal({ habitId: h.id, completed: state === false ? null : false });
+var check = document.createElement("input");
+check.type = "checkbox";
+check.className = "j-check";
+check.checked = done;
+check.disabled = journal.busy;
+check.setAttribute("aria-label", h.label);
+check.addEventListener("change", function () {
+if (journal.busy) return;
+toggleHabit(h, check.checked);
 });
-
-var yes = document.createElement("button");
-yes.type = "button";
-yes.className = "j-tri" + (state === true ? " is-yes" : "");
-yes.textContent = "✓";
-yes.setAttribute("aria-label", "Done: " + h.label);
-yes.setAttribute("aria-pressed", String(state === true));
-yes.addEventListener("click", function () {
-patchJournal({ habitId: h.id, completed: state === true ? null : true });
-});
-
-ctrl.appendChild(no);
-ctrl.appendChild(yes);
-row.appendChild(ctrl);
-return row;
-}
-
-if (h.type === "counter") {
-var value = habitValue(h);
-var target = h.target || 1;
-var complete = value >= target;
-if (value > 0 && journal.auto[h.id]) row.appendChild(autoBadge());
-
-var stepper = document.createElement("div");
-stepper.className = "j-stepper";
-
-var minus = document.createElement("button");
-minus.type = "button";
-minus.className = "j-step";
-minus.textContent = "−";
-minus.disabled = value <= 0 || journal.busy;
-minus.setAttribute("aria-label", "Decrease " + h.label);
-minus.addEventListener("click", function () {
-patchJournal({ habitId: h.id, counter: Math.max(0, value - 1) });
-});
-
-var track = document.createElement("span");
-track.className = "j-track" + (complete ? " is-complete" : "");
-var fill = document.createElement("span");
-fill.className = "j-track-fill";
-fill.style.width = Math.min(100, Math.round((value / target) * 100)) + "%";
-var text = document.createElement("span");
-text.className = "j-track-text";
-text.textContent = value + " / " + target;
-track.appendChild(fill);
-track.appendChild(text);
-
-var plus = document.createElement("button");
-plus.type = "button";
-plus.className = "j-step plus";
-plus.textContent = "+";
-plus.disabled = journal.busy;
-plus.setAttribute("aria-label", "Increase " + h.label);
-plus.addEventListener("click", function () {
-patchJournal({ habitId: h.id, counter: value + 1 });
-});
-
-stepper.appendChild(minus);
-stepper.appendChild(track);
-stepper.appendChild(plus);
-row.appendChild(stepper);
-return row;
-}
-
-// Measure habit: tap the value to type it in.
-var mval = habitValue(h);
-var dp = h.decimals || 0;
-var display = mval > 0 ? Number(mval).toFixed(dp) : "—";
-if (mval > 0 && journal.auto[h.id]) row.appendChild(autoBadge());
-
-if (journal.measureEditId === h.id) {
-var form = document.createElement("form");
-form.className = "j-measure-form";
-var input = document.createElement("input");
-input.type = "number";
-input.inputMode = "decimal";
-input.min = "0";
-input.step = String(h.step || 1);
-input.value = mval > 0 ? String(mval) : "";
-input.setAttribute("aria-label", h.label + " amount" + (h.unit ? " in " + h.unit : ""));
-var unit = document.createElement("span");
-unit.className = "j-measure-unit";
-unit.textContent = h.unit || "";
-var save = document.createElement("button");
-save.type = "submit";
-save.className = "btn small primary";
-save.textContent = "Save";
-var cancel = document.createElement("button");
-cancel.type = "button";
-cancel.className = "btn small";
-cancel.textContent = "Cancel";
-cancel.addEventListener("click", function () {
-journal.measureEditId = null;
-renderJournal();
-});
-form.appendChild(input);
-form.appendChild(unit);
-form.appendChild(save);
-form.appendChild(cancel);
-form.addEventListener("submit", function (event) {
-event.preventDefault();
-var raw = input.value.trim();
-if (raw === "") {
-journal.measureEditId = null;
-renderJournal();
-return;
-}
-var number = Number(raw);
-if (!isFinite(number) || number < 0) {
-setJournalError("Enter a number of 0 or more.");
-input.focus();
-return;
-}
-patchJournal({ habitId: h.id, counter: number });
-});
-input.addEventListener("keydown", function (event) {
-if (event.key === "Escape") {
-journal.measureEditId = null;
-renderJournal();
-}
-});
-row.appendChild(form);
-setTimeout(function () {
-input.focus();
-input.select();
-}, 0);
-return row;
-}
-
-var editBtn = document.createElement("button");
-editBtn.type = "button";
-editBtn.className = "j-measure";
-editBtn.setAttribute(
-"aria-label",
-"Edit " + h.label + (mval > 0 ? ": " + display + " " + (h.unit || "") : ", not set")
-);
-var valSpan = document.createElement("span");
-valSpan.className = "j-measure-val";
-valSpan.textContent = display;
-editBtn.appendChild(valSpan);
-if (mval > 0 && h.unit) {
-var unitSpan = document.createElement("span");
-unitSpan.className = "j-measure-unit";
-unitSpan.textContent = h.unit;
-editBtn.appendChild(unitSpan);
-}
-var editSpan = document.createElement("span");
-editSpan.className = "j-measure-edit";
-editSpan.textContent = "edit";
-editBtn.appendChild(editSpan);
-editBtn.addEventListener("click", function () {
-journal.measureEditId = h.id;
-renderJournal();
-});
-row.appendChild(editBtn);
-return row;
-}
-
-function renderMoodRow() {
-var row = document.createElement("div");
-row.className = "j-row";
-var emoji = document.createElement("span");
-emoji.className = "j-emoji";
-emoji.textContent = "😊";
-emoji.setAttribute("aria-hidden", "true");
-var label = document.createElement("span");
-label.className = "j-label";
-label.textContent = "Daily mood";
-row.appendChild(emoji);
-row.appendChild(label);
-
-var picker = document.createElement("div");
-picker.className = "j-mood";
-picker.setAttribute("role", "group");
-picker.setAttribute("aria-label", "Daily mood");
-var current = journal.log.mood;
-MOOD_EMOJI.forEach(function (symbol, index) {
-var btn = document.createElement("button");
-btn.type = "button";
-btn.className = "j-mood-btn" + (current === index ? " is-active" : "");
-btn.textContent = symbol;
-btn.setAttribute("aria-label", "Mood " + (index + 1) + " of 5");
-btn.setAttribute("aria-pressed", String(current === index));
-btn.addEventListener("click", function () {
-patchJournal({ mood: current === index ? null : index });
-});
-picker.appendChild(btn);
-});
-row.appendChild(picker);
-return row;
-}
-
-function renderHydrationRow() {
-var row = document.createElement("div");
-row.className = "j-row";
-var emoji = document.createElement("span");
-emoji.className = "j-emoji";
-emoji.textContent = "💧";
-emoji.setAttribute("aria-hidden", "true");
-var label = document.createElement("span");
-label.className = "j-label";
-label.textContent = "Hydration";
-row.appendChild(emoji);
-row.appendChild(label);
-
-var hyd = Number(journal.log.hydration) || 0;
-var stepper = document.createElement("div");
-stepper.className = "j-stepper";
-
-var minus = document.createElement("button");
-minus.type = "button";
-minus.className = "j-step";
-minus.textContent = "−";
-minus.disabled = hyd <= 0 || journal.busy;
-minus.setAttribute("aria-label", "Decrease hydration");
-minus.addEventListener("click", function () {
-patchJournal({ hydration: Math.max(0, roundJournal(hyd - 1, 1)) });
-});
-
-var track = document.createElement("span");
-track.className = "j-track";
-var text = document.createElement("span");
-text.className = "j-track-text";
-text.textContent = formatHydration(hyd);
-track.appendChild(text);
-
-var plus = document.createElement("button");
-plus.type = "button";
-plus.className = "j-step plus";
-plus.textContent = "+";
-plus.disabled = journal.busy;
-plus.setAttribute("aria-label", "Increase hydration");
-plus.addEventListener("click", function () {
-patchJournal({ hydration: Math.min(100, roundJournal(hyd + 1, 1)) });
-});
-
-stepper.appendChild(minus);
-stepper.appendChild(track);
-stepper.appendChild(plus);
-row.appendChild(stepper);
+row.appendChild(check);
 return row;
 }
 
@@ -648,8 +364,6 @@ return h.category === "nighttime";
 day.forEach(function (h) {
 journalDayCard.appendChild(renderHabitRow(h));
 });
-journalDayCard.appendChild(renderMoodRow());
-journalDayCard.appendChild(renderHydrationRow());
 
 journalNightWrap.hidden = night.length === 0;
 if (night.length) {
@@ -684,8 +398,7 @@ return selectJournalDay(dayKey || journal.date || localDay(new Date()));
 state: journal,
 api: {
 request: journalRequest,
-setError: setJournalError,
-habitMetaText: habitMetaText
+setError: setJournalError
 }
 };
 })();
