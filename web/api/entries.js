@@ -3,7 +3,6 @@ import { ensureSchema, getSql, hasDb } from "../lib/db.js";
 import { json } from "../lib/http.js";
 import {
   CUSTOM_EMOJIS,
-  DEFAULT_HABIT_IDS,
   HABIT_LIBRARY,
   MAX_CUSTOM_HABITS,
   addDays,
@@ -113,21 +112,6 @@ function libraryOut(customs) {
   return customs.concat(HABIT_LIBRARY).map(publicHabit);
 }
 
-// Seed the landing page's Journal habits on first use so the tab is not empty.
-async function ensureJournalSeed(sql, userId) {
-  const habits = await sql`select count(*)::int as n from journal_habits where user_id = ${userId}`;
-  if (habits[0].n > 0) return;
-  const days = await sql`select count(*)::int as n from journal_days where user_id = ${userId}`;
-  if (days[0].n > 0) return;
-  let sort = 0;
-  for (const id of DEFAULT_HABIT_IDS) {
-    sort += 1;
-    await sql`insert into journal_habits (user_id, habit_id, sort)
-      values (${userId}, ${id}, ${sort})
-      on conflict (user_id, habit_id) do nothing`;
-  }
-}
-
 async function habitsPayload(sql, userId) {
   const active = await loadActiveHabits(sql, userId);
   return {
@@ -211,7 +195,6 @@ async function handleJournalDay(req, res, sql, user) {
   if (!date) return json(res, 400, { error: "bad_date" });
   const weekStart = parseDayKey(q.weekStart) || date;
   const tz = clampTz(q.tz);
-  await ensureJournalSeed(sql, user.id);
 
   if (req.method === "GET") {
     const active = await loadActiveHabits(sql, user.id);
@@ -321,8 +304,6 @@ async function handleJournalDay(req, res, sql, user) {
 }
 
 async function handleJournalHabits(req, res, sql, user) {
-  await ensureJournalSeed(sql, user.id);
-
   if (req.method === "GET") {
     return json(res, 200, await habitsPayload(sql, user.id));
   }
