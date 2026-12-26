@@ -12,6 +12,7 @@ var journalInput = document.getElementById("journalInput");
 var journalAdd = document.getElementById("journalAdd");
 var journalAddErr = document.getElementById("journalAddErr");
 var journalMarkAll = document.getElementById("journalMarkAll");
+var journalSave = document.getElementById("journalSave");
 var journalTodayStatus = document.getElementById("journalTodayStatus");
 var journalWeek = document.getElementById("journalWeek");
 var journalConsistencyPct = document.getElementById("journalConsistencyPct");
@@ -45,10 +46,19 @@ weekStart: null,
 log: null,
 auto: {},
 habits: [],
+pending: [],
 week: [],
 loaded: false,
 busy: false
 };
+
+function listItems() {
+return journal.habits.concat(journal.pending);
+}
+
+function itemDone(h) {
+return h.pending ? Boolean(h.done) : habitDone(h);
+}
 
 function parseDayKey(key) {
 var p = String(key || "").split("-");
@@ -196,40 +206,113 @@ renderJournal();
 
 function addItem(label) {
 if (journal.busy) return;
-journal.busy = true;
-journalAdd.disabled = true;
 setAddError("");
 setJournalError("");
-journalRequest("POST", "&habits=1", {
-action: "create",
+var customCount =
+journal.habits.filter(function (h) { return h.custom; }).length + journal.pending.length;
+if (customCount >= 25) {
+setAddError("You can have up to 25 of your own items.");
+return;
+}
+journal.pending.push({
+id: "pending_" + Date.now().toString(36) + journal.pending.length,
 label: label,
+done: false,
+pending: true
+});
+journalInput.value = "";
+renderJournal();
+}
+
+function savePending() {
+if (journal.busy || !journal.pending.length) return;
+journal.busy = true;
+setAddError("");
+setJournalError("");
+renderJournal();
+var queue = journal.pending.slice();
+var claimed = {};
+var failed = false;
+var chain = Promise.resolve();
+queue.forEach(function (item) {
+chain = chain.then(function () {
+if (failed) return;
+return journalRequest("POST", "&habits=1", {
+action: "create",
+label: item.label,
 category: "daytime",
 type: "binary"
-})
-.then(function (res) {
-journal.busy = false;
-journalAdd.disabled = false;
-if (res.auth) return;
+}).then(function (res) {
+if (res.auth) {
+failed = true;
+return;
+}
 if (!res.ok) {
+failed = true;
 setAddError(
 res.body && res.body.error === "too_many_custom"
 ? "You can have up to 25 of your own items."
-: "Could not add that item. Try again."
+: "Could not save your items. Try again."
 );
 return;
 }
-journalInput.value = "";
+var saved = (res.body && res.body.habits) || [];
+var created = null;
+saved.forEach(function (h) {
+if (
+!created &&
+h.custom &&
+h.label === item.label &&
+!claimed[h.id] &&
+!journal.habits.some(function (x) { return x.id === h.id; })
+) {
+created = h;
+}
+});
+if (created) claimed[created.id] = true;
+journal.pending = journal.pending.filter(function (p) {
+return p.id !== item.id;
+});
+if (!item.done || !created) return;
+return journalRequest(
+"PATCH",
+"&date=" + encodeURIComponent(journal.date) + "&tz=" + journalTz(),
+donePatch(created, true)
+).then(function (pres) {
+if (pres.auth) {
+failed = true;
+return;
+}
+if (!pres.ok) {
+failed = true;
+setJournalError("Could not save that. Try again.");
+}
+});
+});
+});
+});
+chain
+.then(function () {
+journal.busy = false;
 return selectJournalDay(journal.date);
 })
 .catch(function () {
 journal.busy = false;
-journalAdd.disabled = false;
-setAddError("Could not add that item. Try again.");
+setJournalError("Could not save your items. Try again.");
+renderJournal();
 });
 }
 
 function removeItem(h) {
 if (journal.busy) return;
+if (h.pending) {
+journal.pending = journal.pending.filter(function (p) {
+return p.id !== h.id;
+});
+setJournalError("");
+renderJournal();
+return;
+}
 journal.busy = true;
 setJournalError("");
 var suffix = "&habits=1&id=" + encodeURIComponent(h.id) + (h.custom ? "&delete=1" : "");
@@ -253,16 +336,26 @@ renderJournal();
 
 function markAllDone() {
 if (journal.busy) return;
-var pending = journal.habits.filter(function (h) {
-return !habitDone(h);
+var pending = listItems().filter(function (h) {
+return !itemDone(h);
 });
 if (!pending.length) return;
+var savedPending = pending.filter(function (h) {
+return !h.pending;
+});
+pending.forEach(function (h) {
+if (h.pending) h.done = true;
+});
+if (!savedPending.length) {
+renderJournal();
+return;
+}
 journal.busy = true;
 setJournalError("");
 renderJournal();
 var failed = false;
 var chain = Promise.resolve();
-pending.forEach(function (h) {
+savedPending.forEach(function (h) {
 chain = chain.then(function () {
 if (failed) return;
 return journalRequest(
@@ -326,22 +419,24 @@ weekday: "long",
 month: "short",
 day: "numeric"
 });
+var items = listItems();
 var done = 0;
-journal.habits.forEach(function (h) {
-if (habitDone(h)) done += 1;
+items.forEach(function (h) {
+if (itemDone(h)) done += 1;
 });
-if (!journal.habits.length) {
+if (!items.length) {
 journalTodayStatus.textContent = "No items";
 } else {
 journalTodayStatus.textContent =
-done + " of " + journal.habits.length +
+done + " of " + items.length +
 (selectedIsToday ? " today" : " on " + formatShortDate(journal.date));
 }
 var anyAuto = journal.habits.some(function (h) {
 return habitDone(h) && journal.auto[h.id];
 });
 journalAutoHint.hidden = !anyAuto;
-journalMarkAll.disabled = journal.busy || !journal.habits.length || done === journal.habits.length;
+journalMarkAll.disabled = journal.busy || !items.length || done === items.length;
+journalSave.disabled = journal.busy || !journal.pending.length;
 }
 
 function renderJournalWeek() {
@@ -418,15 +513,15 @@ return a + b;
 }, 0) / pcts.length
 : 0;
 journalConsistencyPct.textContent = Math.round(avg * 100) + "%";
-journalConsistencyNote.textContent = journal.habits.length
+journalConsistencyNote.textContent = listItems().length
 ? "Average completion over the last 7 days."
 : "Add items to start your consistency.";
 }
 
 function renderHabitRow(h) {
-var done = habitDone(h);
+var done = itemDone(h);
 var row = document.createElement("div");
-row.className = "j-row" + (done ? " is-done" : "");
+row.className = "j-row" + (done ? " is-done" : "") + (h.pending ? " is-pending" : "");
 row.setAttribute("data-habit", h.id);
 
 var hit = document.createElement("label");
@@ -440,6 +535,11 @@ check.disabled = journal.busy;
 check.setAttribute("aria-label", h.label);
 check.addEventListener("change", function () {
 if (journal.busy) return;
+if (h.pending) {
+h.done = check.checked;
+renderJournal();
+return;
+}
 patchJournal(donePatch(h, check.checked));
 });
 
@@ -468,8 +568,9 @@ return row;
 
 function renderJournalHabits() {
 journalList.textContent = "";
-journalNoHabits.hidden = journal.habits.length > 0;
-journal.habits.forEach(function (h) {
+var items = listItems();
+journalNoHabits.hidden = items.length > 0;
+items.forEach(function (h) {
 journalList.appendChild(renderHabitRow(h));
 });
 }
@@ -495,6 +596,7 @@ addItem(label);
 });
 
 journalMarkAll.addEventListener("click", markAllDone);
+journalSave.addEventListener("click", savePending);
 
 window.AkosianJournal = {
 configure: function (options) {

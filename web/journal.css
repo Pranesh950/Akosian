@@ -23,6 +23,12 @@
   flex: 0 0 auto;
   margin-top: 0;
 }
+.j-row.is-pending .j-label {
+  color: var(--body);
+}
+.j-row.is-pending .j-remove {
+  border-style: dashed;
+}
 .j-list-title {
   flex: 1 1 auto;
   min-width: 0;
