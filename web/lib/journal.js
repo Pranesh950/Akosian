@@ -81,7 +81,6 @@ export const HABIT_LIBRARY = [
   {"id": "prep_tomorrow", "label": "Prepped for tomorrow", "emoji": "🎒", "category": "nighttime", "type": "binary"}
 ];
 
-export const DEFAULT_HABIT_IDS = ["water_goal", "veggies", "walk", "sunlight", "meditate"];
 export const MAX_CUSTOM_HABITS = 25;
 export const MAX_CUSTOM_LABEL_LENGTH = 40;
 export const CUSTOM_EMOJIS = [
